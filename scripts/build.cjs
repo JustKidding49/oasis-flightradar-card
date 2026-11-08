@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const {version} = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const data = JSON.parse(fs.readFileSync(path.join(root, 'src/airports.json'), 'utf8'));
 if (new Set(data.map(a => a.code)).size !== data.length) throw Error('Codes OACI dupliqués');
-const files = ['i18n.js', 'airport-localization.js', 'banner.js', 'clock.js', 'selector.js', 'boards.js', 'card.js'];
+const files = ['i18n.js', 'airport-localization.js', 'banner.js', 'clock.js', 'selector.js', 'boards.js', 'editor.js', 'card.js'];
 // Catalogue compressé sans perte, décompressé localement par le navigateur.
 const catalog = zlib.gzipSync(JSON.stringify(data), {level: 9}).toString('base64');
 const locationData=JSON.stringify({countries:JSON.parse(fs.readFileSync(path.join(root,'src/country-codes.json'),'utf8')),countryEnglish:JSON.parse(fs.readFileSync(path.join(root,'src/country-names-en.json'),'utf8')),locales:JSON.parse(fs.readFileSync(path.join(root,'src/airport-locales.json'),'utf8'))});

@@ -4,7 +4,7 @@ An airport-style Home Assistant dashboard card: city banner, split-flap clocks, 
 
 [Latest release](https://github.com/JustKidding49/oasis-flightradar-card/releases/latest) · [Français](README.fr.md) · [Report an issue](https://github.com/JustKidding49/oasis-flightradar-card/issues)
 
-**Version 0.1.7 · GPL-3.0-only · Maintained by JustKidding49**
+**Version 0.1.8 · GPL-3.0-only · Maintained by JustKidding49**
 
 Available in the **official HACS default catalog** since October 20, 2026. Search for **Oasis Flightradar Card** directly in HACS; no custom repository is required. [Approval and merged submission](https://github.com/hacs/default/pull/11540).
 
@@ -93,9 +93,21 @@ If the card is not yet visible in your HACS search, refresh HACS and check your 
 
 ### Manual installation
 
-Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.7` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
+Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.8` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
 
 ## Configuration
+
+### Guided visual editor
+
+The editor groups settings into **Data**, **Display**, **Tracked flights**, **Banner and clocks**, and **Advanced**. Choose entities by friendly name or ID, or use **Detect entities** to review suggestions before applying them. Diagnostics show unavailable sources and flight counts. Detection cannot always distinguish multiple integration instances: check the proposed associations.
+
+Configure local photos and IANA time zones per airport without editing YAML. Departure/arrival field mappings also have dedicated inputs, with support for nested paths. Tracking actions remain disabled by default; enabling them is an explicit setting. Existing YAML options are preserved.
+
+See the [visual editor guide](docs/configuration-editor.md) and [release changes](CHANGELOG.md). The editor follows the same 13 Home Assistant languages as the card.
+
+![Visual editor with synthetic data](docs/editor-desktop.png)
+
+### YAML configuration
 
 ```yaml
 type: custom:oasis-flightradar-card
@@ -175,9 +187,11 @@ node scripts/screenshots.cjs
 
 On Linux/macOS, use `OASIS_BROWSER_CHANNEL=chromium npm test` and the same prefix for screenshots. Tests default to Microsoft Edge without a channel override. `scripts/build.cjs` generates `dist/oasis-flightradar-card.js`; do not edit it directly. `examples/demo.html` runs with synthetic data offline.
 
-**39 automated tests passed** on October 4, 2026. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, complete translation keys, regional language variants, live language changes, localized city/country search and original-name/code compatibility without service calls. English country aliases use the bundled dictionary even when Home Assistant's Intl polyfill has only loaded the active language.
+**52 automated tests passed** for the 0.1.8 release candidate. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, translation completeness and localized city/country search. New coverage includes entity detection review, editor validation, preserved settings/drafts, parent configuration echoes, per-airport photo/time-zone forms, nested field mappings and decorative-panel creation/removal while scrolling. English country aliases remain available independently of the active Intl language.
 
-The maintainer reports action tests on the ChatGPT test dashboard and phone/tablet rendering checks as passed. These are maintainer-reported acceptance results, not additional automated tests. No exhaustive HA/browser/Companion compatibility matrix is claimed.
+Flight rows and accessible text are retained, while decorative character panels are mounted only around each table's scroll window. In one offline Edge benchmark with 50 flights per board, three visible rows and animations disabled, board DOM elements fell from 16,936 to 3,208 and median synchronous update time from 293 to 71.2 ms. These local results are not a frame-rate or device-independent guarantee. Reproduce with `node scripts/measure-boards.cjs`.
+
+The maintainer reports phone/tablet acceptance of the new editor as passed, in addition to previously reported action tests. The new editor and board optimization were also checked in an isolated, read-only Home Assistant dashboard with 50 flights per board. These are acceptance results, separate from the automated tests. No exhaustive HA/browser/Companion compatibility matrix is claimed.
 
 ## License and credits
 

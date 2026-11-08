@@ -249,24 +249,6 @@ class OasisFlightradarCard extends HTMLElement {
     finally {this._busy=false;this._updateButtons();this.shadowRoot.querySelector('.submit').disabled=false;}
   }
 }
-class OasisFlightradarCardEditor extends HTMLElement {
-  constructor(){super();this.attachShadow({mode:'open'});}
-  _t(key){return oasisTranslate(this._language||'en',key);}
-  set hass(hass){const language=oasisLanguage(hass);if(language===this._language)return;this._language=language;this.lang=language;this.dir=['ar','ur'].includes(language)?'rtl':'ltr';if(this._config)this._render();}
-  setConfig(config){this._config={...config};this._render();}
-  _render(){
-    this.shadowRoot.innerHTML='<style>label{display:block;margin:12px 0;font:14px system-ui}input{display:block;box-sizing:border-box;width:100%;padding:10px;background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:6px}</style>';
-    for(const [key,label] of [['airport_entity',this._t("Aéroport (text / input_text)")],['departures_entity',this._t("Capteur des départs")],['arrivals_entity',this._t("Capteur des arrivées")],['followed_entity',this._t("Capteur des vols suivis")],['add_entity',this._t("Ajouter un vol (text / input_text)")],['remove_entity',this._t("Retirer un vol (text / input_text)")],['clear_entity',this._t("Effacer les suivis (button / input_button)")],['visible_rows',this._t("Lignes visibles (1–30)")]]) {
-      const wrapper=document.createElement('label');wrapper.textContent=label;const input=document.createElement('input');input.value=this._config[key]??(key==='visible_rows'?10:'');
-      if(key==='visible_rows'){input.type='number';input.min=1;input.max=30;input.step=1;}
-      input.addEventListener('change',()=>{if(!input.reportValidity())return;if(input.value)this._config[key]=key==='visible_rows'?Number(input.value):input.value.trim();else delete this._config[key];this._emit();});wrapper.append(input);this.shadowRoot.append(wrapper);
-    }
-    const label=document.createElement('label');label.textContent=this._t("Lecture seule");const check=document.createElement('input');check.type='checkbox';check.checked=this._config.read_only!==false;check.addEventListener('change',()=>{this._config.read_only=check.checked;this._emit();});label.append(check);this.shadowRoot.append(label);
-    const animationLabel=document.createElement('label');animationLabel.textContent=this._t("Animations des tableaux Départs et Arrivées");const animationCheck=document.createElement('input');animationCheck.type='checkbox';animationCheck.checked=this._config.table_animations!==false;animationCheck.addEventListener('change',()=>{this._config.table_animations=animationCheck.checked;this._emit();});animationLabel.append(animationCheck);this.shadowRoot.append(animationLabel);
-    const help=document.createElement('p');help.textContent=this._t("Photos locales, fuseaux personnalisés et correspondances de champs : disponibles dans l’éditeur de code.");this.shadowRoot.append(help);
-  }
-  _emit(){this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config}},bubbles:true,composed:true}));}
-}
 if(!customElements.get('oasis-flightradar-card'))customElements.define('oasis-flightradar-card',OasisFlightradarCard);
 if(!customElements.get('oasis-flightradar-card-editor'))customElements.define('oasis-flightradar-card-editor',OasisFlightradarCardEditor);
 window.customCards=window.customCards||[];

@@ -1,4 +1,4 @@
-/* Oasis Flightradar Card v0.1.7
+/* Oasis Flightradar Card v0.1.8
  * SPDX-License-Identifier: GPL-3.0-only
  * Copyright (c) 2026 JustKidding49 and contributors.
  * Distributed WITHOUT ANY WARRANTY; see LICENSE and NOTICE.md.
@@ -1122,6 +1122,54 @@ const OASIS_TRANSLATIONS = {
     "ur": "مقامی وقت · "
   }
 };
+// Éditeur : ordre des colonnes en, de, es, it, hu, pt, id, zh, hi, bn, ar, ur.
+for(const [key,values] of Object.entries({
+  'Données':['Data','Daten','Datos','Dati','Adatok','Dados','Data','数据','डेटा','তথ্য','البيانات','ڈیٹا'],
+  'Affichage':['Display','Anzeige','Visualización','Visualizzazione','Megjelenítés','Exibição','Tampilan','显示','प्रदर्शन','প্রদর্শন','العرض','ڈسپلے'],
+  'Bannière et horloges':['Banner and clocks','Banner und Uhren','Banner y relojes','Banner e orologi','Fejléc és órák','Banner e relógios','Banner dan jam','横幅和时钟','बैनर और घड़ियाँ','ব্যানার ও ঘড়ি','اللافتة والساعات','بینر اور گھڑیاں'],
+  'Avancé':['Advanced','Erweitert','Avanzado','Avanzate','Haladó','Avançado','Lanjutan','高级','उन्नत','উন্নত','متقدم','اعلیٰ ترتیبات'],
+  'Choisissez les entités par nom ou identifiant.':['Choose entities by name or ID.','Entitäten nach Name oder ID auswählen.','Elige entidades por nombre o ID.','Scegli le entità per nome o ID.','Válasszon entitást név vagy azonosító alapján.','Escolha entidades por nome ou ID.','Pilih entitas berdasarkan nama atau ID.','按名称或 ID 选择实体。','नाम या ID से इकाइयाँ चुनें।','নাম বা ID দিয়ে সত্তা বাছুন।','اختر الكيانات بالاسم أو المعرّف.','نام یا ID سے اکائیاں منتخب کریں۔'],
+  'Détecter les entités':['Detect entities','Entitäten erkennen','Detectar entidades','Rileva entità','Entitások felismerése','Detectar entidades','Deteksi entitas','检测实体','इकाइयाँ खोजें','সত্তা শনাক্ত করুন','اكتشاف الكيانات','اکائیاں تلاش کریں'],
+  'Facultatif':['Optional','Optional','Opcional','Facoltativo','Nem kötelező','Opcional','Opsional','可选','वैकल्पिक','ঐচ্ছিক','اختياري','اختیاری'],
+  'Choisir une entité':['Choose an entity','Entität auswählen','Elegir una entidad','Scegli un’entità','Entitás kiválasztása','Escolher uma entidade','Pilih entitas','选择实体','इकाई चुनें','একটি সত্তা বাছুন','اختر كيانًا','ایک اکائی منتخب کریں'],
+  'Autoriser les actions de suivi':['Allow tracking actions','Verfolgungsaktionen erlauben','Permitir acciones de seguimiento','Consenti azioni di monitoraggio','Követési műveletek engedélyezése','Permitir ações de acompanhamento','Izinkan tindakan pelacakan','允许跟踪操作','ट्रैकिंग क्रियाओं की अनुमति दें','ট্র্যাকিং কার্যক্রম অনুমোদন করুন','السماح بإجراءات التتبع','ٹریکنگ کارروائیوں کی اجازت دیں'],
+  'Autorise le changement d’aéroport et l’ajout ou le retrait de vols.':['Allows airport changes and adding or removing flights.','Erlaubt Flughafenwechsel sowie das Hinzufügen oder Entfernen von Flügen.','Permite cambiar de aeropuerto y añadir o retirar vuelos.','Consente di cambiare aeroporto e aggiungere o rimuovere voli.','Engedélyezi a repülőtér módosítását, járatok hozzáadását és eltávolítását.','Permite alterar o aeroporto e adicionar ou remover voos.','Mengizinkan perubahan bandara serta penambahan atau penghapusan penerbangan.','允许更改机场以及添加或移除航班。','हवाई अड्डा बदलने और उड़ानें जोड़ने या हटाने की अनुमति देता है।','বিমানবন্দর পরিবর্তন ও ফ্লাইট যোগ বা সরানোর অনুমতি দেয়।','يسمح بتغيير المطار وإضافة الرحلات أو إزالتها.','ہوائی اڈہ بدلنے اور پروازیں شامل یا ہٹانے کی اجازت دیتا ہے۔'],
+  'Rechercher des photos en ligne':['Look up photos online','Fotos online suchen','Buscar fotos en línea','Cerca foto online','Fényképek keresése online','Buscar fotos online','Cari foto daring','在线查找照片','ऑनलाइन तस्वीरें खोजें','অনলাইনে ছবি খুঁজুন','البحث عن صور عبر الإنترنت','آن لائن تصاویر تلاش کریں'],
+  'Rechercher les fuseaux en ligne':['Look up time zones online','Zeitzonen online suchen','Buscar zonas horarias en línea','Cerca fusi orari online','Időzónák keresése online','Buscar fusos horários online','Cari zona waktu daring','在线查找时区','ऑनलाइन समय क्षेत्र खोजें','অনলাইনে সময় অঞ্চল খুঁজুন','البحث عن المناطق الزمنية عبر الإنترنت','آن لائن ٹائم زون تلاش کریں'],
+  'Attribut contenant les vols':['Flight list attribute','Attribut der Flugliste','Atributo de la lista de vuelos','Attributo dell’elenco voli','Járatlista attribútuma','Atributo da lista de voos','Atribut daftar penerbangan','航班列表属性','उड़ान सूची का एट्रिब्यूट','ফ্লাইট তালিকার অ্যাট্রিবিউট','سمة قائمة الرحلات','پروازوں کی فہرست کا ایٹریبیوٹ'],
+  'Les réglages avancés existants sont conservés.':['Existing advanced settings are preserved.','Vorhandene erweiterte Einstellungen bleiben erhalten.','Se conservan los ajustes avanzados existentes.','Le impostazioni avanzate esistenti vengono conservate.','A meglévő haladó beállítások megmaradnak.','As configurações avançadas existentes são preservadas.','Pengaturan lanjutan yang ada dipertahankan.','保留现有高级设置。','मौजूदा उन्नत सेटिंग्स सुरक्षित रहती हैं।','বিদ্যমান উন্নত সেটিংস অপরিবর্তিত থাকে।','يتم الاحتفاظ بالإعدادات المتقدمة الحالية.','موجودہ اعلیٰ ترتیبات محفوظ رہتی ہیں۔'],
+  'Type d’entité incompatible':['Incompatible entity type','Inkompatibler Entitätstyp','Tipo de entidad incompatible','Tipo di entità incompatibile','Nem kompatibilis entitástípus','Tipo de entidade incompatível','Jenis entitas tidak kompatibel','实体类型不兼容','असंगत इकाई प्रकार','অসামঞ্জস্যপূর্ণ সত্তার ধরন','نوع كيان غير متوافق','اکائی کی قسم مطابقت نہیں رکھتی'],
+  'En attente de Home Assistant':['Waiting for Home Assistant','Warten auf Home Assistant','Esperando a Home Assistant','In attesa di Home Assistant','Várakozás a Home Assistant rendszerre','Aguardando o Home Assistant','Menunggu Home Assistant','等待 Home Assistant','Home Assistant की प्रतीक्षा','Home Assistant-এর জন্য অপেক্ষা','في انتظار Home Assistant','Home Assistant کا انتظار'],
+  'Entité introuvable':['Entity not found','Entität nicht gefunden','Entidad no encontrada','Entità non trovata','Az entitás nem található','Entidade não encontrada','Entitas tidak ditemukan','找不到实体','इकाई नहीं मिली','সত্তা পাওয়া যায়নি','الكيان غير موجود','اکائی نہیں ملی'],
+  'Entité indisponible':['Entity unavailable','Entität nicht verfügbar','Entidad no disponible','Entità non disponibile','Az entitás nem érhető el','Entidade indisponível','Entitas tidak tersedia','实体不可用','इकाई अनुपलब्ध','সত্তা অনুপলব্ধ','الكيان غير متاح','اکائی دستیاب نہیں'],
+  'Attribut de vols absent ou invalide':['Missing or invalid flight attribute','Flugattribut fehlt oder ist ungültig','Atributo de vuelos ausente o no válido','Attributo voli assente o non valido','Hiányzó vagy érvénytelen járatattribútum','Atributo de voos ausente ou inválido','Atribut penerbangan tidak ada atau tidak valid','航班属性缺失或无效','उड़ान एट्रिब्यूट गुम या अमान्य','ফ্লাইট অ্যাট্রিবিউট অনুপস্থিত বা অবৈধ','سمة الرحلات مفقودة أو غير صالحة','پرواز کا ایٹریبیوٹ غائب یا غلط ہے'],
+  'Vols disponibles':['Available flights','Verfügbare Flüge','Vuelos disponibles','Voli disponibili','Elérhető járatok','Voos disponíveis','Penerbangan tersedia','可用航班','उपलब्ध उड़ानें','উপলব্ধ ফ্লাইট','الرحلات المتاحة','دستیاب پروازیں'],
+  'Code OACI invalide':['Invalid ICAO code','Ungültiger ICAO-Code','Código OACI no válido','Codice ICAO non valido','Érvénytelen ICAO-kód','Código ICAO inválido','Kode ICAO tidak valid','ICAO 代码无效','अमान्य ICAO कोड','অবৈধ ICAO কোড','رمز ICAO غير صالح','غلط ICAO کوڈ'],
+  'Entité disponible':['Entity available','Entität verfügbar','Entidad disponible','Entità disponibile','Az entitás elérhető','Entidade disponível','Entitas tersedia','实体可用','इकाई उपलब्ध','সত্তা উপলব্ধ','الكيان متاح','اکائی دستیاب ہے'],
+  'Propositions à vérifier : choisissez les entités de la même instance. Aucune modification avant validation.':['Review suggestions: choose entities from the same instance. Nothing changes until you apply.','Vorschläge prüfen: Entitäten derselben Instanz wählen. Änderungen erst nach Bestätigung.','Revisa las sugerencias: elige entidades de la misma instancia. Nada cambia hasta aplicar.','Verifica i suggerimenti: scegli entità della stessa istanza. Nessuna modifica prima della conferma.','Ellenőrizze a javaslatokat: válassza ugyanazon példány entitásait. Alkalmazásig nincs változás.','Revise as sugestões: escolha entidades da mesma instância. Nada muda antes de aplicar.','Tinjau saran: pilih entitas dari instans yang sama. Tidak ada perubahan sebelum diterapkan.','请检查建议：选择同一实例的实体，应用前不会修改配置。','सुझाव जाँचें: एक ही इंस्टेंस की इकाइयाँ चुनें। लागू करने से पहले कुछ नहीं बदलता।','পরামর্শ যাচাই করুন: একই ইনস্ট্যান্সের সত্তা বাছুন। প্রয়োগের আগে কোনো পরিবর্তন হবে না।','راجع الاقتراحات واختر كيانات من نفس المثيل. لا تغيير قبل التأكيد.','تجاویز دیکھیں: ایک ہی انسٹینس کی اکائیاں منتخب کریں۔ لاگو کرنے سے پہلے کوئی تبدیلی نہیں ہوگی۔'],
+  'Conserver la configuration':['Keep configuration','Konfiguration beibehalten','Conservar configuración','Mantieni configurazione','Beállítás megtartása','Manter configuração','Pertahankan konfigurasi','保留配置','कॉन्फ़िगरेशन बनाए रखें','কনফিগারেশন অপরিবর্তিত রাখুন','الاحتفاظ بالإعدادات','ترتیب برقرار رکھیں'],
+  'Appliquer les propositions':['Apply suggestions','Vorschläge übernehmen','Aplicar sugerencias','Applica suggerimenti','Javaslatok alkalmazása','Aplicar sugestões','Terapkan saran','应用建议','सुझाव लागू करें','পরামর্শ প্রয়োগ করুন','تطبيق الاقتراحات','تجاویز لاگو کریں']
+})) OASIS_TRANSLATIONS[key]=Object.fromEntries(['en','de','es','it','hu','pt','id','zh','hi','bn','ar','ur'].map((language,index)=>[language,values[index]]));
+// Formulaires graphiques photos, fuseaux et correspondances (même ordre de langues).
+for(const [key,values] of Object.entries({
+  'Photos et fuseaux par aéroport':['Photos and time zones by airport','Fotos und Zeitzonen je Flughafen','Fotos y zonas horarias por aeropuerto','Foto e fusi orari per aeroporto','Fényképek és időzónák repülőterenként','Fotos e fusos horários por aeroporto','Foto dan zona waktu per bandara','各机场的照片和时区','हवाई अड्डे के अनुसार तस्वीरें और समय क्षेत्र','বিমানবন্দর অনুযায়ী ছবি ও সময় অঞ্চল','الصور والمناطق الزمنية حسب المطار','ہوائی اڈے کے لحاظ سے تصاویر اور ٹائم زون'],
+  'Chemin local ou URL HTTPS. Aucun fichier téléversé ni supprimé.':['Local path or HTTPS URL. No files are uploaded or deleted.','Lokaler Pfad oder HTTPS-URL. Es werden keine Dateien hochgeladen oder gelöscht.','Ruta local o URL HTTPS. No se suben ni eliminan archivos.','Percorso locale o URL HTTPS. Nessun file viene caricato o eliminato.','Helyi elérési út vagy HTTPS URL. Nem tölt fel és nem töröl fájlokat.','Caminho local ou URL HTTPS. Nenhum arquivo é enviado ou excluído.','Jalur lokal atau URL HTTPS. Tidak ada berkas diunggah atau dihapus.','本地路径或 HTTPS URL。不会上传或删除文件。','स्थानीय पथ या HTTPS URL। कोई फ़ाइल अपलोड या हटाई नहीं जाती।','স্থানীয় পাথ বা HTTPS URL। কোনো ফাইল আপলোড বা মুছে ফেলা হয় না।','مسار محلي أو عنوان HTTPS. لا تُرفع أي ملفات ولا تُحذف.','مقامی پاتھ یا HTTPS URL۔ کوئی فائل اپ لوڈ یا حذف نہیں کی جاتی۔'],
+  'Ajouter un aéroport personnalisé':['Add a custom airport','Benutzerdefinierten Flughafen hinzufügen','Añadir un aeropuerto personalizado','Aggiungi un aeroporto personalizzato','Egyéni repülőtér hozzáadása','Adicionar um aeroporto personalizado','Tambah bandara khusus','添加自定义机场','कस्टम हवाई अड्डा जोड़ें','কাস্টম বিমানবন্দর যোগ করুন','إضافة مطار مخصص','حسبِ ضرورت ہوائی اڈہ شامل کریں'],
+  'Nouvel aéroport':['New airport','Neuer Flughafen','Nuevo aeropuerto','Nuovo aeroporto','Új repülőtér','Novo aeroporto','Bandara baru','新机场','नया हवाई अड्डा','নতুন বিমানবন্দর','مطار جديد','نیا ہوائی اڈہ'],
+  'Code OACI':['ICAO code','ICAO-Code','Código OACI','Codice ICAO','ICAO-kód','Código ICAO','Kode ICAO','ICAO 代码','ICAO कोड','ICAO কোড','رمز ICAO','ICAO کوڈ'],
+  'Ville':['City','Stadt','Ciudad','Città','Város','Cidade','Kota','城市','शहर','শহর','المدينة','شہر'],
+  'Chemin ou URL de la photo':['Photo path or URL','Fotopfad oder URL','Ruta o URL de la foto','Percorso o URL della foto','Fénykép elérési útja vagy URL-je','Caminho ou URL da foto','Jalur atau URL foto','照片路径或 URL','तस्वीर का पथ या URL','ছবির পাথ বা URL','مسار الصورة أو عنوانها','تصویر کا پاتھ یا URL'],
+  'Fuseau horaire':['Time zone','Zeitzone','Zona horaria','Fuso orario','Időzóna','Fuso horário','Zona waktu','时区','समय क्षेत्र','সময় অঞ্চল','المنطقة الزمنية','ٹائم زون'],
+  'Enregistrer ces réglages':['Save these settings','Diese Einstellungen speichern','Guardar estos ajustes','Salva queste impostazioni','Beállítások mentése','Salvar estas configurações','Simpan pengaturan ini','保存这些设置','ये सेटिंग्स सहेजें','এই সেটিংস সংরক্ষণ করুন','حفظ هذه الإعدادات','یہ ترتیبات محفوظ کریں'],
+  'Retirer ces réglages':['Remove these settings','Diese Einstellungen entfernen','Quitar estos ajustes','Rimuovi queste impostazioni','Beállítások eltávolítása','Remover estas configurações','Hapus pengaturan ini','移除这些设置','ये सेटिंग्स हटाएँ','এই সেটিংস সরান','إزالة هذه الإعدادات','یہ ترتیبات ہٹائیں'],
+  'Ce code OACI existe déjà':['This ICAO code already exists','Dieser ICAO-Code ist bereits vorhanden','Este código OACI ya existe','Questo codice ICAO esiste già','Ez az ICAO-kód már létezik','Este código ICAO já existe','Kode ICAO ini sudah ada','此 ICAO 代码已存在','यह ICAO कोड पहले से मौजूद है','এই ICAO কোড আগে থেকেই আছে','رمز ICAO هذا موجود بالفعل','یہ ICAO کوڈ پہلے سے موجود ہے'],
+  'Photo invalide : chemin local ou URL HTTPS requis':['Invalid photo: local path or HTTPS URL required','Ungültiges Foto: lokaler Pfad oder HTTPS-URL erforderlich','Foto no válida: se requiere ruta local o URL HTTPS','Foto non valida: richiesto percorso locale o URL HTTPS','Érvénytelen fénykép: helyi útvonal vagy HTTPS URL szükséges','Foto inválida: caminho local ou URL HTTPS necessário','Foto tidak valid: perlu jalur lokal atau URL HTTPS','照片无效：需要本地路径或 HTTPS URL','अमान्य तस्वीर: स्थानीय पथ या HTTPS URL आवश्यक','অবৈধ ছবি: স্থানীয় পাথ বা HTTPS URL প্রয়োজন','صورة غير صالحة: يلزم مسار محلي أو عنوان HTTPS','غلط تصویر: مقامی پاتھ یا HTTPS URL درکار ہے'],
+  'Fuseau horaire invalide':['Invalid time zone','Ungültige Zeitzone','Zona horaria no válida','Fuso orario non valido','Érvénytelen időzóna','Fuso horário inválido','Zona waktu tidak valid','时区无效','अमान्य समय क्षेत्र','অবৈধ সময় অঞ্চল','منطقة زمنية غير صالحة','غلط ٹائم زون'],
+  'Renseignez une photo ou un fuseau horaire':['Enter a photo or a time zone','Foto oder Zeitzone eingeben','Introduce una foto o una zona horaria','Inserisci una foto o un fuso orario','Adjon meg fényképet vagy időzónát','Informe uma foto ou um fuso horário','Masukkan foto atau zona waktu','请输入照片或时区','तस्वीर या समय क्षेत्र दर्ज करें','ছবি বা সময় অঞ্চল লিখুন','أدخل صورة أو منطقة زمنية','تصویر یا ٹائم زون درج کریں'],
+  'Réglages enregistrés':['Settings saved','Einstellungen gespeichert','Ajustes guardados','Impostazioni salvate','Beállítások mentve','Configurações salvas','Pengaturan disimpan','设置已保存','सेटिंग्स सहेजी गईं','সেটিংস সংরক্ষিত হয়েছে','تم حفظ الإعدادات','ترتیبات محفوظ ہو گئیں'],
+  'Correspondances des champs':['Field mappings','Feldzuordnungen','Correspondencias de campos','Mappature dei campi','Mezőmegfeleltetések','Mapeamento de campos','Pemetaan bidang','字段映射','फ़ील्ड मैपिंग','ফিল্ড ম্যাপিং','تعيين الحقول','فیلڈ میپنگ'],
+  'Chemins imbriqués acceptés. Vider un champ rétablit sa valeur par défaut.':['Nested paths are supported. Clear a field to restore its default.','Verschachtelte Pfade werden unterstützt. Ein leeres Feld stellt den Standard wieder her.','Se admiten rutas anidadas. Vacía un campo para restaurar su valor predeterminado.','Sono supportati percorsi annidati. Svuota un campo per ripristinare il valore predefinito.','Beágyazott útvonalak használhatók. A mező kiürítése visszaállítja az alapértéket.','Caminhos aninhados são aceitos. Esvazie um campo para restaurar o padrão.','Jalur bertingkat didukung. Kosongkan bidang untuk memulihkan nilai bawaan.','支持嵌套路径。清空字段可恢复默认值。','नेस्टेड पथ समर्थित हैं। डिफ़ॉल्ट बहाल करने के लिए फ़ील्ड खाली करें।','নেস্টেড পাথ সমর্থিত। ডিফল্ট ফিরিয়ে আনতে ফিল্ড খালি করুন।','المسارات المتداخلة مدعومة. أفرغ الحقل لاستعادة قيمته الافتراضية.','نیسٹڈ پاتھ معاون ہیں۔ طے شدہ قدر بحال کرنے کے لیے فیلڈ خالی کریں۔']
+})) OASIS_TRANSLATIONS[key]=Object.fromEntries(['en','de','es','it','hu','pt','id','zh','hi','bn','ar','ur'].map((language,index)=>[language,values[index]]));
 function oasisLanguage(hass) {
   const value=hass?.locale?.language || hass?.language || 'en';
   const language=String(value).toLowerCase().replaceAll('_','-').split('-')[0];
@@ -1726,7 +1774,7 @@ class OasisSplitBoard {
     this.animate=animate;this.rotate=rotate;
     this.scroll=scroll;this.body=body;this.queue=[];this.frame=0;
     this.scheduler=scheduler;scheduler?.engines.push(this);
-    this.check=()=>this.prune();
+    this.check=()=>{this.refreshPanels();this.prune();};
     this.motion=matchMedia('(prefers-reduced-motion: reduce)');
     this.listen();
   }
@@ -1748,6 +1796,25 @@ class OasisSplitBoard {
     const el=document.createElement('span');el.className='flap';el.dataset.char=char;
     for(const name of ['fall','rise']){const face=document.createElement('span');face.className='face '+name;el.append(face);}
     return el;
+  }
+  panelRange() {
+    // Les lignes restent dans le tableau (hauteur, lecteurs d'écran, scroll).
+    // Seuls leurs nombreux panneaux décoratifs sont montés à proximité.
+    const height=this.body.firstElementChild?.offsetHeight||32;
+    const viewport=this.scroll.clientHeight||(Number(getComputedStyle(this.scroll).getPropertyValue('--visible-rows'))||10)*height;
+    return [Math.max(0,Math.floor(this.scroll.scrollTop/height)-2),Math.ceil((this.scroll.scrollTop+viewport)/height)+2];
+  }
+  refreshPanels() {
+    const [start,end]=this.panelRange();
+    [...this.body.children].forEach((row,index)=>{
+      if(!row.firstElementChild?._target)return;
+      if(index<start||index>=end){
+        this.queue=this.queue.filter(job=>{if(job.row!==row)return true;this.settle(job);return false;});
+        for(const cell of row.children){const word=cell.querySelector('.flap-word');if(word.children.length)word.replaceChildren();}
+      }else{
+        for(const cell of row.children){const word=cell.querySelector('.flap-word');if(!word.children.length)word.replaceChildren(...[...cell._target].map(char=>this.flap(char)));}
+      }
+    });
   }
   settle(job) {
     for(const slot of job.slots){slot.el.dataset.char=slot.target;slot.el.classList.remove('flip-a','flip-b');delete slot.el.dataset.old;}
@@ -1774,6 +1841,7 @@ class OasisSplitBoard {
     if(!columns){columns=document.createElement('colgroup');this.scroll.querySelector('table').prepend(columns);}
     columns.replaceChildren(...widths.map(count=>{const col=document.createElement('col');col.style.width=`${100*(count+2)/(total+8)}%`;return col;}));
     while(this.body.children.length>values.length){const row=this.body.lastChild;this.queue=this.queue.filter(j=>j.row!==row);row.remove();}
+    const [panelStart,panelEnd]=this.panelRange();
     values.forEach((texts,index)=>{
       let row=this.body.children[index];const added=!row;
       if(added){row=document.createElement('tr');for(let i=0;i<4;i++){const cell=document.createElement('td'),label=document.createElement('span'),word=document.createElement('span');label.className='sr-only';word.className='flap-word';word.setAttribute('aria-hidden','true');cell.append(label,word);row.append(cell);}this.body.append(row);}
@@ -1788,6 +1856,7 @@ class OasisSplitBoard {
         const cell=row.children[i],word=cell.querySelector('.flap-word'),target=oasisFlapText(text).slice(0,widths[i]).padEnd(widths[i],' ');
         word.style.setProperty('--flap-count',widths[i]);
         cell.title=String(text);cell.querySelector('.sr-only').textContent=String(text);cell._target=target;
+        if(index<panelStart||index>=panelEnd){if(word.children.length)word.replaceChildren();return;}
         const length=Math.max(word.children.length,target.length);
         while(word.children.length<length)word.append(this.flap(' '));
         [...word.children].forEach((el,n)=>{
@@ -1799,7 +1868,7 @@ class OasisSplitBoard {
       if(instant||!this.animate||initial||!slots.length||!this.visible(row))this.settle(job);else this.queue.push(job);
     });
     this.queue.sort((a,b)=>a.row.rowIndex-b.row.rowIndex);
-    this.prune();this.schedule();
+    this.refreshPanels();this.prune();this.schedule();
   }
   schedule(){if(this.scheduler){this.scheduler.schedule();return;}if(this.queue.length&&!this.frame)this.frame=requestAnimationFrame(t=>this.tick(t));}
   tick(time) {
@@ -1850,6 +1919,264 @@ class OasisBoardScheduler {
     else this.schedule();
   }
   stop(){this.enabled=false;cancelAnimationFrame(this.frame);this.frame=0;this.active=null;}
+}
+
+// Éditeur autonome : uniquement le brouillon de la carte, jamais de service HA.
+const OASIS_EDITOR_ENTITIES = [
+  ['airport_entity','Aéroport (text / input_text)',['text','input_text'],/airport|aeroport|oaci|icao/],
+  ['departures_entity','Capteur des départs',['sensor'],/depart/],
+  ['arrivals_entity','Capteur des arrivées',['sensor'],/arriv/],
+  ['followed_entity','Capteur des vols suivis',['sensor'],/follow|track|suiv/],
+  ['add_entity','Ajouter un vol (text / input_text)',['text','input_text'],/add|ajout/],
+  ['remove_entity','Retirer un vol (text / input_text)',['text','input_text'],/remove|retir/],
+  ['clear_entity','Effacer les suivis (button / input_button)',['button','input_button'],/clear|effac/]
+];
+class OasisFlightradarCardEditor extends HTMLElement {
+  constructor(){super();this.attachShadow({mode:'open'});this._fields=new Map();this._airportSequence=0;}
+  _t(key,params){return oasisTranslate(this._language||'en',key,params);}
+  set hass(hass){
+    const language=oasisLanguage(hass),changed=language!==this._language;
+    this._hass=hass;this._language=language;this.lang=language;this.dir=['ar','ur'].includes(language)?'rtl':'ltr';
+    if(!this._config)return;
+    if(changed)this._render(true);else{this._refreshOptions();this._diagnose();}
+  }
+  setConfig(config){
+    // L'écho du parent ne doit pas remplacer le champ pendant son blur :
+    // le clic destiné au contrôle suivant serait alors perdu.
+    if(this._config&&JSON.stringify(config)===JSON.stringify(this._config))return;
+    if(JSON.stringify([config.local_images,config.airport_timezones])!==JSON.stringify([this._config?.local_images,this._config?.airport_timezones]))this._airportDrafts=null;
+    this._config={...config};this._suggestions=null;this._render();
+  }
+  _node(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;}
+  _section(key,title,open=false){
+    const section=this._node('details');section.dataset.section=key;section.open=this._openSections?.[key]??open;
+    section.append(this._node('summary',this._t(title)));this.shadowRoot.append(section);return section;
+  }
+  _render(preserveDraft=false){
+    const active=this.shadowRoot.activeElement,focused=active?.dataset.key;
+    const airportFocus=active?.dataset.airportField,airportUid=active?.closest('[data-airport-row]')?.dataset.airportRow;
+    const drafts=preserveDraft?[...this._fields].map(([key,field])=>[key,field.input.value]):[];
+    this._openSections=Object.fromEntries([...this.shadowRoot.querySelectorAll('details')].map(s=>[s.dataset.section,s.open]));
+    // Une proposition non validée n'est jamais appliquée lors d'un changement de langue.
+    const suggestions=this._suggestions;
+    this.shadowRoot.innerHTML=`<style>
+      :host{display:block;color:var(--primary-text-color,#eee);font:14px system-ui;min-width:0}
+      *{box-sizing:border-box}details{border:1px solid var(--divider-color,#555);border-radius:12px;margin:10px 0;padding:0 14px 14px}
+      summary{cursor:pointer;font-weight:650;padding:14px 0}label{display:block;margin:12px 0 5px}
+      input:not([type=checkbox]),select{display:block;width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--divider-color,#666);border-radius:8px;background:var(--card-background-color,#222);color:inherit;font:inherit}
+      input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}
+      label.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+      input[type=checkbox]{width:22px;height:22px;flex:none}button{font:inherit;min-height:44px;padding:10px 14px;margin:6px 6px 0 0;border-radius:8px;border:1px solid var(--primary-color,#03a9f4);color:var(--primary-color,#03a9f4);background:transparent;cursor:pointer}
+      button:disabled{opacity:.5;cursor:default}p{line-height:1.5}.hint,.diagnostic{font-size:12px;color:var(--secondary-text-color,#aaa);overflow-wrap:anywhere}.diagnostic{margin:4px 0 10px}.diagnostic[data-status=error]{color:var(--error-color,#db4437)}
+      .diagnostic[data-status=ok]{color:var(--success-color,#43a047)}.suggestions{border-inline-start:3px solid var(--primary-color,#03a9f4);padding-inline-start:12px;margin-top:12px}
+      fieldset{min-width:0;margin:14px 0;padding:12px;border:1px solid var(--divider-color,#555);border-radius:8px}legend{font-weight:600;padding:0 5px;overflow-wrap:anywhere}
+      .airport-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.airport-grid .wide{grid-column:1/-1}
+      @media(max-width:440px){.airport-grid{grid-template-columns:minmax(0,1fr)}.airport-grid .wide{grid-column:auto}}
+      [hidden]{display:none!important}.footer{font-size:12px}
+    </style>`;
+    this._fields=new Map();this._optionsSignature='';
+    const data=this._section('data','Données',true);
+    data.append(this._node('p',this._t('Choisissez les entités par nom ou identifiant.')));
+    const detect=this._node('button',this._t('Détecter les entités'));detect.type='button';detect.dataset.action='detect';detect.disabled=!this._hass;
+    detect.addEventListener('click',()=>this._detect());data.append(detect);
+    this._suggestionBox=this._node('div');this._suggestionBox.className='suggestions';this._suggestionBox.hidden=true;data.append(this._suggestionBox);
+    for(const def of OASIS_EDITOR_ENTITIES.slice(0,3))this._entityField(data,def);
+    const display=this._section('display','Affichage');
+    this._textField(display,'visible_rows','Lignes visibles (1–30)',10,'number');
+    this._toggle(display,'table_animations','Animations des tableaux Départs et Arrivées',this._config.table_animations!==false);
+    const tracking=this._section('tracking','Vols suivis');
+    this._entityField(tracking,OASIS_EDITOR_ENTITIES[3]);
+    this._toggle(tracking,'read_only','Autoriser les actions de suivi',this._config.read_only===false,true);
+    tracking.append(this._node('p',this._t('Autorise le changement d’aéroport et l’ajout ou le retrait de vols.')));
+    this._actionFields=this._node('div');this._actionFields.hidden=this._config.read_only!==false;tracking.append(this._actionFields);
+    for(const def of OASIS_EDITOR_ENTITIES.slice(4))this._entityField(this._actionFields,def);
+    const online=this._section('online','Bannière et horloges');
+    this._toggle(online,'online_images','Rechercher des photos en ligne',this._config.online_images!==false);
+    this._toggle(online,'online_timezones','Rechercher les fuseaux en ligne',this._config.online_timezones!==false);
+    this._airportForms(online);
+    const advanced=this._section('advanced','Avancé');
+    this._textField(advanced,'flights_attribute','Attribut contenant les vols','flights');
+    this._mappingForms(advanced);
+    const hint=this._node('p',this._t('Les réglages avancés existants sont conservés.'));hint.className='hint';advanced.append(hint);
+    for(const [key,value]of drafts)if(this._fields.has(key))this._fields.get(key).input.value=value;
+    this._suggestions=suggestions;if(suggestions)this._renderSuggestions();
+    this._refreshOptions();this._diagnose();
+    if(focused)this.shadowRoot.querySelector(`[data-key="${focused}"]`)?.focus();
+    if(airportFocus)this.shadowRoot.querySelector(`[data-airport-row="${airportUid}"] [data-airport-field="${airportFocus}"]`)?.focus();
+  }
+  _airportForms(parent){
+    parent.append(this._node('h4',this._t('Photos et fuseaux par aéroport')));
+    const hint=this._node('p',this._t('Chemin local ou URL HTTPS. Aucun fichier téléversé ni supprimé.'));hint.className='hint';parent.append(hint);
+    if(!this._airportDrafts){
+      const codes=new Set([...Object.keys(this._config.local_images||{}),...Object.keys(this._config.airport_timezones||{})]);
+      this._airportDrafts=[...codes].map(code=>this._airportDraft(code));
+    }
+    const zones=new Set(['UTC','Europe/Paris','Europe/Budapest','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney']);
+    try{for(const zone of Intl.supportedValuesOf('timeZone'))zones.add(zone);}catch(_){}
+    for(const zone of Object.values(this._config.airport_timezones||{}))zones.add(zone);
+    const list=this._node('datalist');list.id='airport-timezones';
+    for(const zone of [...zones].sort()){const option=this._node('option');option.value=zone;list.append(option);}parent.append(list);
+    this._airportContainer=this._node('div');parent.append(this._airportContainer);this._renderAirportRows();
+    const add=this._node('button',this._t('Ajouter un aéroport personnalisé'));add.type='button';add.dataset.airportAction='add';
+    add.addEventListener('click',()=>{this._airportDrafts.push(this._airportDraft(''));this._renderAirportRows();this._airportContainer.lastElementChild.querySelector('input').focus();});parent.append(add);
+  }
+  _airportDraft(code){
+    const photo=this._config.local_images?.[code];
+    return {uid:String(++this._airportSequence),original:code,code,city:photo?.city??'',url:photo?.url??'',zone:this._config.airport_timezones?.[code]??'',message:''};
+  }
+  _renderAirportRows(){
+    this._airportContainer.replaceChildren();
+    for(const draft of this._airportDrafts){
+      const row=this._node('fieldset');row.dataset.airportRow=draft.uid;row.append(this._node('legend',draft.original||this._t('Nouvel aéroport')));
+      const grid=this._node('div');grid.className='airport-grid';row.append(grid);
+      for(const [key,title]of [['code','Code OACI'],['city','Ville'],['url','Chemin ou URL de la photo'],['zone','Fuseau horaire']]){
+        const label=this._node('label',this._t(title)),input=this._node('input');input.value=draft[key];input.dataset.airportField=key;input.autocomplete='off';
+        if(['url','zone'].includes(key))label.className='wide';
+        if(key!=='city'){input.dir='ltr';input.spellcheck=false;}
+        if(key==='code'){input.maxLength=4;input.placeholder='LFPB';}
+        if(key==='url')input.placeholder='/local/photos/paris.jpg';
+        if(key==='zone'){input.setAttribute('list','airport-timezones');input.placeholder='Europe/Paris';}
+        input.addEventListener('input',()=>{draft[key]=input.value;draft.message='';status.textContent='';});label.append(input);grid.append(label);
+      }
+      const status=this._node('p',draft.message?this._t(draft.message):'');status.className='diagnostic';status.setAttribute('role','status');status.dataset.status=draft.error?'error':'ok';row.append(status);
+      const save=this._node('button',this._t('Enregistrer ces réglages'));save.type='button';save.dataset.airportAction='save';save.addEventListener('click',()=>this._saveAirport(draft,status));
+      const remove=this._node('button',this._t('Retirer ces réglages'));remove.type='button';remove.dataset.airportAction='remove';remove.addEventListener('click',()=>this._removeAirport(draft));
+      row.append(save,remove);this._airportContainer.append(row);
+    }
+  }
+  _saveAirport(draft,status){
+    const code=draft.code.trim().toUpperCase(),url=draft.url.trim(),city=draft.city.trim(),zone=draft.zone.trim();
+    let error='';
+    if(!/^[A-Z]{4}$/.test(code))error='Code OACI invalide';
+    else if(this._airportDrafts.some(row=>row!==draft&&(row.original===code||row.code.trim().toUpperCase()===code)))error='Ce code OACI existe déjà';
+    else if(url){
+      const local=url.startsWith('/')&&!url.startsWith('//')&&!url.includes('\\');let remote=false;
+      try{const parsed=new URL(url);remote=parsed.protocol==='https:'&&!!parsed.hostname&&!parsed.username&&!parsed.password&&!url.includes('\\');}catch(_){}
+      if(!local&&!remote)error='Photo invalide : chemin local ou URL HTTPS requis';
+    }
+    if(!error&&zone)try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch(_){error='Fuseau horaire invalide';}
+    if(!error&&!url&&!zone)error='Renseignez une photo ou un fuseau horaire';
+    if(error){draft.message=error;draft.error=true;status.dataset.status='error';status.textContent=this._t(error);return;}
+    const images={...this._config.local_images},zones={...this._config.airport_timezones};
+    const previous=images[draft.original];delete images[draft.original];delete zones[draft.original];
+    if(url){const image={...previous,url};if(city)image.city=city;else delete image.city;images[code]=image;}
+    if(zone)zones[code]=zone;
+    const changed=JSON.stringify([images,zones])!==JSON.stringify([this._config.local_images||{},this._config.airport_timezones||{}]);
+    if(Object.keys(images).length)this._config.local_images=images;else delete this._config.local_images;
+    if(Object.keys(zones).length)this._config.airport_timezones=zones;else delete this._config.airport_timezones;
+    Object.assign(draft,{original:code,code,url,city,zone,message:'Réglages enregistrés',error:false});this._renderAirportRows();if(changed)this._emit();
+  }
+  _removeAirport(draft){
+    const saved=draft.original;
+    if(saved){
+      for(const key of ['local_images','airport_timezones']){
+        if(!Object.hasOwn(this._config[key]||{},saved))continue;
+        const values={...this._config[key]};delete values[saved];
+        if(Object.keys(values).length)this._config[key]=values;else delete this._config[key];
+      }
+    }
+    this._airportDrafts=this._airportDrafts.filter(row=>row!==draft);this._renderAirportRows();if(saved)this._emit();
+  }
+  _mappingForms(parent){
+    parent.append(this._node('h4',this._t('Correspondances des champs')));
+    const hint=this._node('p',this._t('Chemins imbriqués acceptés. Vider un champ rétablit sa valeur par défaut.'));hint.className='hint';parent.append(hint);
+    for(const [kind,title]of [['departures','Capteur des départs'],['arrivals','Capteur des arrivées']]){
+      const group=this._node('fieldset');group.append(this._node('legend',this._t(title)));parent.append(group);
+      for(const [field,title]of [['time','Heure'],['city',kind==='departures'?'Destination':'Origine'],['flight','Vol'],['status','Statut']]){
+        const key=kind+'_fields',label=this._node('label',this._t(title)),input=this._node('input');
+        input.value=this._config[key]?.[field]??'';input.placeholder=OASIS_FIELDS[kind][field];input.dataset.key=key+'.'+field;input.dir='ltr';input.spellcheck=false;
+        // Une chaîne vide représente un champ de vol volontairement absent dans un ancien YAML.
+        // Elle n'est retirée qu'après une modification explicite de cet input.
+        input.pattern='[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)*';
+        input.addEventListener('change',()=>{
+          input.value=input.value.trim();if(!input.reportValidity())return;
+          const values={...this._config[key]};if(input.value)values[field]=input.value;else delete values[field];
+          if(Object.keys(values).length)this._config[key]=values;else delete this._config[key];this._emit();
+        });
+        label.append(input);group.append(label);this._fields.set(key+'.'+field,{input});
+      }
+    }
+  }
+  _textField(parent,key,title,fallback='',type='text'){
+    const label=this._node('label',this._t(title)),input=this._node('input');input.type=type;input.dataset.key=key;input.value=this._config[key]??fallback;
+    if(type==='number'){input.min=1;input.max=30;input.step=1;}
+    input.addEventListener('change',()=>{
+      if(!input.reportValidity())return;
+      const value=input.value.trim();if(value)this._config[key]=type==='number'?Number(value):value;else delete this._config[key];
+      this._diagnose();this._emit();
+    });
+    label.append(input);parent.append(label);this._fields.set(key,{input});return {label,input};
+  }
+  _entityField(parent,def){
+    const [key,title,domains]=def,{label,input}=this._textField(parent,key,title);
+    input.type='search';input.autocomplete='off';input.spellcheck=false;
+    input.pattern=`(${domains.join('|')})\\.[a-z0-9_]+`;input.dir='ltr';
+    const list=this._node('datalist');list.id='list-'+key;input.setAttribute('list',list.id);
+    const diagnostic=this._node('p');diagnostic.className='diagnostic';diagnostic.id='status-'+key;diagnostic.setAttribute('role','status');diagnostic.setAttribute('aria-live','polite');input.setAttribute('aria-describedby',diagnostic.id);
+    parent.append(list,diagnostic);this._fields.set(key,{input,list,diagnostic,domains});
+    const hint=this._node('small',this._t('Facultatif'));if(key!=='airport_entity')label.prepend(hint,this._node('br'));
+  }
+  _toggle(parent,key,title,checked,inverse=false){
+    const label=this._node('label',this._t(title));label.className='toggle';const input=this._node('input');input.type='checkbox';input.dataset.key=key;input.checked=checked;
+    input.addEventListener('change',()=>{this._config[key]=inverse?!input.checked:input.checked;if(key==='read_only')this._actionFields.hidden=this._config.read_only!==false;this._emit();});
+    label.append(input);parent.append(label);
+  }
+  _refreshOptions(){
+    const states=this._hass?.states||{};
+    const entries=Object.entries(states).map(([id,state])=>[id,String(state.attributes?.friendly_name||id)]);
+    const signature=JSON.stringify(entries);if(signature===this._optionsSignature)return;this._optionsSignature=signature;
+    for(const field of this._fields.values())if(field.list){
+      const options=entries.filter(([id])=>field.domains.includes(id.split('.')[0])).sort((a,b)=>a[1].localeCompare(b[1],this._language)).map(([id,name])=>{const option=this._node('option');option.value=id;option.label=name+' — '+id;return option;});
+      field.list.replaceChildren(...options);
+    }
+  }
+  _diagnose(){
+    for(const [key,field]of this._fields)if(field.diagnostic){
+      const id=this._config[key],state=this._hass?.states?.[id];let message,status='info';
+      if(!id)message=this._t(key==='airport_entity'?'Choisir une entité':'Facultatif');
+      else if(!field.domains.includes(id.split('.')[0])){message=this._t('Type d’entité incompatible');status='error';}
+      else if(!this._hass)message=this._t('En attente de Home Assistant');
+      else if(!state){message=this._t('Entité introuvable');status='error';}
+      else if(state.state==='unavailable'||state.state==='unknown'&&!['button','input_button'].includes(id.split('.')[0])){message=this._t('Entité indisponible');status='error';}
+      else if(id.startsWith('sensor.')){
+        const attribute=this._config.flights_attribute||'flights',flights=state.attributes?.[attribute];
+        if(!Array.isArray(flights)){message=this._t('Attribut de vols absent ou invalide')+' : '+attribute;status='error';}
+        else {message=this._t('Vols disponibles')+' : '+flights.length;status='ok';}
+      }else if(key==='airport_entity'&&!/^[A-Z]{4}$/.test(String(state.state).trim().toUpperCase())){message=this._t('Code OACI invalide');status='error';}
+      else {message=this._t('Entité disponible');status='ok';}
+      if(field.diagnostic.textContent!==message)field.diagnostic.textContent=message;field.diagnostic.dataset.status=status;
+    }
+  }
+  _detect(){
+    this._suggestions={};
+    for(const [key,,domains,role]of OASIS_EDITOR_ENTITIES){
+      const candidates=Object.entries(this._hass?.states||{}).filter(([id,state])=>{
+        const name=(id+' '+(state.attributes?.friendly_name||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        return domains.includes(id.split('.')[0])&&/flightradar|fr24/.test(name)&&role.test(name);
+      }).map(([id])=>id).sort();
+      this._suggestions[key]={candidates,value:this._config[key]||(candidates.length===1?candidates[0]:'')};
+    }
+    this._renderSuggestions();
+  }
+  _renderSuggestions(){
+    this._suggestionBox.replaceChildren();this._suggestionBox.hidden=false;
+    this._suggestionBox.append(this._node('p',this._t('Propositions à vérifier : choisissez les entités de la même instance. Aucune modification avant validation.')));
+    for(const [key,title]of OASIS_EDITOR_ENTITIES){
+      const draft=this._suggestions[key],label=this._node('label',this._t(title)),select=this._node('select');select.dataset.suggestion=key;
+      const empty=this._node('option',this._t('Conserver la configuration'));empty.value='';select.append(empty);
+      // Les associations déjà présentes sont toujours conservées, même sans correspondance de nom.
+      for(const id of new Set([this._config[key],...draft.candidates].filter(Boolean))){const option=this._node('option',(this._hass?.states?.[id]?.attributes?.friendly_name||id)+' — '+id);option.value=id;select.append(option);}
+      select.value=draft.value;select.addEventListener('change',()=>draft.value=select.value);label.append(select);this._suggestionBox.append(label);
+    }
+    const apply=this._node('button',this._t('Appliquer les propositions'));apply.type='button';apply.dataset.action='apply';apply.addEventListener('click',()=>{
+      let changed=false;
+      for(const [key,draft]of Object.entries(this._suggestions))if(draft.value&&this._config[key]!==draft.value){this._config[key]=draft.value;changed=true;}
+      this._suggestions=null;this._render();if(changed)this._emit();
+    });
+    const cancel=this._node('button',this._t('Annuler'));cancel.type='button';cancel.addEventListener('click',()=>{this._suggestions=null;this._suggestionBox.hidden=true;});
+    this._suggestionBox.append(apply,cancel);
+  }
+  _emit(){this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config}},bubbles:true,composed:true}));}
 }
 
 const OASIS_FIELDS = {
@@ -2102,24 +2429,6 @@ class OasisFlightradarCard extends HTMLElement {
     } catch (_) {this.shadowRoot.querySelector('.feedback').textContent=this._t("Action impossible. Vérifie ta connexion et tes droits.");}
     finally {this._busy=false;this._updateButtons();this.shadowRoot.querySelector('.submit').disabled=false;}
   }
-}
-class OasisFlightradarCardEditor extends HTMLElement {
-  constructor(){super();this.attachShadow({mode:'open'});}
-  _t(key){return oasisTranslate(this._language||'en',key);}
-  set hass(hass){const language=oasisLanguage(hass);if(language===this._language)return;this._language=language;this.lang=language;this.dir=['ar','ur'].includes(language)?'rtl':'ltr';if(this._config)this._render();}
-  setConfig(config){this._config={...config};this._render();}
-  _render(){
-    this.shadowRoot.innerHTML='<style>label{display:block;margin:12px 0;font:14px system-ui}input{display:block;box-sizing:border-box;width:100%;padding:10px;background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:6px}</style>';
-    for(const [key,label] of [['airport_entity',this._t("Aéroport (text / input_text)")],['departures_entity',this._t("Capteur des départs")],['arrivals_entity',this._t("Capteur des arrivées")],['followed_entity',this._t("Capteur des vols suivis")],['add_entity',this._t("Ajouter un vol (text / input_text)")],['remove_entity',this._t("Retirer un vol (text / input_text)")],['clear_entity',this._t("Effacer les suivis (button / input_button)")],['visible_rows',this._t("Lignes visibles (1–30)")]]) {
-      const wrapper=document.createElement('label');wrapper.textContent=label;const input=document.createElement('input');input.value=this._config[key]??(key==='visible_rows'?10:'');
-      if(key==='visible_rows'){input.type='number';input.min=1;input.max=30;input.step=1;}
-      input.addEventListener('change',()=>{if(!input.reportValidity())return;if(input.value)this._config[key]=key==='visible_rows'?Number(input.value):input.value.trim();else delete this._config[key];this._emit();});wrapper.append(input);this.shadowRoot.append(wrapper);
-    }
-    const label=document.createElement('label');label.textContent=this._t("Lecture seule");const check=document.createElement('input');check.type='checkbox';check.checked=this._config.read_only!==false;check.addEventListener('change',()=>{this._config.read_only=check.checked;this._emit();});label.append(check);this.shadowRoot.append(label);
-    const animationLabel=document.createElement('label');animationLabel.textContent=this._t("Animations des tableaux Départs et Arrivées");const animationCheck=document.createElement('input');animationCheck.type='checkbox';animationCheck.checked=this._config.table_animations!==false;animationCheck.addEventListener('change',()=>{this._config.table_animations=animationCheck.checked;this._emit();});animationLabel.append(animationCheck);this.shadowRoot.append(animationLabel);
-    const help=document.createElement('p');help.textContent=this._t("Photos locales, fuseaux personnalisés et correspondances de champs : disponibles dans l’éditeur de code.");this.shadowRoot.append(help);
-  }
-  _emit(){this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config}},bubbles:true,composed:true}));}
 }
 if(!customElements.get('oasis-flightradar-card'))customElements.define('oasis-flightradar-card',OasisFlightradarCard);
 if(!customElements.get('oasis-flightradar-card-editor'))customElements.define('oasis-flightradar-card-editor',OasisFlightradarCardEditor);

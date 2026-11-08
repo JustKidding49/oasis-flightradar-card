@@ -18,7 +18,15 @@ Nom du dépôt validé : **oasis-flightradar-card**. Mainteneur et compte GitHub
 
 Autre méthode : ouvrir **HACS**, rechercher **Oasis Flightradar Card** et la télécharger dans la catégorie **Dashboard**. **Aucun dépôt personnalisé n’est nécessaire.** L’[intégration Flightradar24](https://github.com/AlexandrErohin/home-assistant-flightradar24) doit être configurée séparément. Voir les [instructions détaillées](#installation-hacs-recommandée) et la [configuration](#configuration-minimale).
 
-**Version 0.1.7 : tableaux lisibles et défilement horizontal sur téléphone.** Les 39 tests locaux réussissent le 4 octobre 2026. Sur les écrans de 600px maximum, les caractères restent lisibles et chaque tableau défile horizontalement ; ordinateur et tablette conservent l’ajustement automatique. Les alias anglais des pays restent disponibles même si le polyfill Intl de Home Assistant ne charge que la langue active. Les appels de service et les changements de données synthétiques sont testés uniquement avec une simulation.
+**Version 0.1.8 : configuration guidée et tableaux allégés.** L’éditeur propose cinq sections, une sélection des entités par nom ou identifiant, une détection à confirmer et des diagnostics. Les panneaux graphiques des tableaux sont créés autour des lignes visibles, tout en conservant les vols et leurs textes. Les 52 tests automatisés passent ; les services restent simulés pendant ces tests. Le défilement horizontal lisible sur téléphone et l’ajustement ordinateur/tablette sont conservés.
+
+## Configuration guidée
+
+L’éditeur regroupe les réglages dans **Données**, **Affichage**, **Vols suivis**, **Bannière et horloges** et **Avancé**. La détection affiche des propositions à vérifier avant leur application ; elle ne peut pas toujours distinguer plusieurs instances de l’intégration. Les diagnostics indiquent la disponibilité des entités et le nombre de vols.
+
+Les photos et fuseaux IANA par aéroport disposent de formulaires avec validation. Les correspondances des champs Départs/Arrivées acceptent les chemins imbriqués. Les options YAML existantes sont conservées et les actions de suivi restent désactivées par défaut.
+
+Voir le [guide détaillé de l’éditeur, en anglais](docs/configuration-editor.md) et les [notes de version](CHANGELOG.md).
 
 ## Langue automatique
 
@@ -80,7 +88,7 @@ Si la carte n’apparaît pas dans la recherche, actualiser HACS et vérifier le
 ## Installation manuelle
 
 1. Copier `dist/oasis-flightradar-card.js` dans le dossier `www` existant de Home Assistant.
-2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.7`, type **module**.
+2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.8`, type **module**.
 3. Ajouter la carte « Oasis Flightradar Card » et renseigner les entités.
 
 Le fichier autonome mesure environ 279 Ko. Le catalogue des 1 153 aéroports est compressé sans perte et décompressé localement, sans requête réseau, grâce à `DecompressionStream` : un navigateur récent est nécessaire. L’installation comme fichier JS reste recommandée pour HACS. Une ressource inline MCP est possible si sa limite et la politique CSP du reverse proxy le permettent. Bumper la version de l’URL lors d’une mise à jour manuelle pour éviter les caches obsolètes.
@@ -155,7 +163,7 @@ Sur un Windows disposant déjà de Microsoft Edge, les tests utilisent Edge par 
 
 Tests : rendu autonome, fuseaux, recherche, lecture seule, confirmations, erreurs, double validation, mobile, tableaux, données absentes, protection contre l’injection HTML, deux instances, éditeur, séquençage Départs/Arrivées, proportions des caractères et chemin minimal sur les 1 521 paires de caractères, ordre cellule par cellule, absence de défilement horizontal sur ordinateur/tablette et défilement horizontal lisible sur téléphone.
 
-Résultat local : **26 tests navigateur réussis** dans Microsoft Edge, le 3 octobre 2026. Les aperçus `docs/desktop.png` et `docs/mobile.png` utilisent uniquement des données fictives et un bandeau sans photo ; ils ne représentent pas une connexion à Home Assistant.
+Résultat local du candidat 0.1.8 : **52 tests automatisés réussis**, réseau bloqué et services fictifs. Les aperçus publics utilisent uniquement des données fictives ; ils ne représentent pas une connexion à Home Assistant. Le scénario local de 50 vols par tableau et 3 lignes visibles passe de 16 936 à 3 208 éléments HTML, et de 293 à 71,2 ms par mise à jour médiane. Ces mesures locales ne garantissent pas les performances sur tous les appareils.
 
 ## Distribution et références HACS
 
@@ -165,7 +173,7 @@ Références : [exigences des cartes HACS](https://www.hacs.dev/docs/publish/plu
 
 ## Limites de cette version
 
-- Le mainteneur déclare les tests des actions sur ChatGPT et du rendu téléphone/tablette validés. Les 26 tests automatisés utilisent des données et services fictifs.
+- Le mainteneur déclare la validation du nouvel éditeur sur téléphone et tablette réussie, en complément des précédents tests d’actions. Le nouvel éditeur et les tableaux allégés ont aussi été vérifiés sur un dashboard Home Assistant isolé, en lecture seule, avec 50 vols par tableau. Ces validations sont distinctes des tests automatisés, qui utilisent des données et services fictifs.
 - Pas de matrice exhaustive de compatibilité Home Assistant/navigateurs/Companion.
 - Pas de catalogue exhaustif de tous les aérodromes ; les données publiques peuvent contenir des erreurs.
 - Les photos et fuseaux distants dépendent de services publics ; absence de photo ou fuseau signalée sans bloquer la carte.

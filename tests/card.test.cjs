@@ -168,8 +168,193 @@ test('Validation configuration, deux cartes et nettoyage horloges',async()=>{
   const result=await page.evaluate(()=>{const c=document.querySelector('oasis-flightradar-card');const errors=[];for(const extra of [{airport_entity:'light.test'},{visible_rows:0},{read_only:'false'},{airport_timezones:{LFPB:'Not/AZone'}},{local_images:{LFPB:{url:'javascript:alert(1)'}}}])try{c.setConfig({...mockConfig,...extra});}catch(e){errors.push(e.message);}const other=document.createElement('oasis-flightradar-card');other.setConfig({...mockConfig,airport_timezones:{LFPB:'Asia/Tokyo'}});other.hass=mockHass;document.body.append(other);const independent=[c._airportClock._zone,other._airportClock._zone];const clock=other._airportClock;other.remove();return {errors:errors.length,independent,clean:clock._timers.size,dialog:other._dialog.open};});assert.equal(result.errors,5);assert.deepEqual(result.independent,['Europe/Paris','Asia/Tokyo']);assert.equal(result.clean,0);assert.equal(result.dialog,false);
 });
 test('Éditeur conserve les options avancées',async()=>{
-  const result=await page.evaluate(()=>{const editor=document.createElement('oasis-flightradar-card-editor');editor.setConfig({...mockConfig,airport_timezones:{LFPB:'Europe/Paris'}});document.body.append(editor);let last;editor.addEventListener('config-changed',e=>last=e.detail.config);const check=editor.shadowRoot.querySelector('input[type=checkbox]');check.checked=false;check.dispatchEvent(new Event('change'));return {read_only:last.read_only,zone:last.airport_timezones.LFPB};});assert.deepEqual(result,{read_only:false,zone:'Europe/Paris'});
+  const result=await page.evaluate(()=>{const editor=document.createElement('oasis-flightradar-card-editor');editor.setConfig({...mockConfig,airport_timezones:{LFPB:'Europe/Paris'}});document.body.append(editor);let last;editor.addEventListener('config-changed',e=>last=e.detail.config);const check=editor.shadowRoot.querySelector('[data-key=read_only]');check.checked=true;check.dispatchEvent(new Event('change'));return {read_only:last.read_only,zone:last.airport_timezones.LFPB};});assert.deepEqual(result,{read_only:false,zone:'Europe/Paris'});
 });
+
+test('Nouvel éditeur : sélecteurs filtrés, diagnostics actualisés et aucun service',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.hass=mockHass;e.setConfig(mockConfig);document.body.append(e);
+    let events=0;e.addEventListener('config-changed',()=>events++);
+    const r=e.shadowRoot,field=r.querySelector('[data-key=departures_entity]'),list=r.querySelector('#list-departures_entity');
+    const snapshot={sections:r.querySelectorAll('details').length,open:r.querySelector('details').open,optional:r.querySelector('[data-key=arrivals_entity]').closest('label').textContent,options:[...list.options].map(o=>o.value),initial:r.querySelector('#status-departures_entity').textContent};
+    field.focus();field.value='sensor.pending';
+    e.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'0',attributes:{flights:[]}}}};
+    const empty=r.querySelector('#status-departures_entity').textContent,focus=r.activeElement===field,draft=field.value;
+    e.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'unavailable',attributes:{}}}};
+    const unavailable=r.querySelector('#status-departures_entity').textContent;
+    e.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'1',attributes:{}}}};
+    const missing=r.querySelector('#status-departures_entity').textContent;
+    // Une entité absente est représentée par l'absence de sa clé dans HA.
+    const states={...mockHass.states};delete states['sensor.demo_departures'];e.hass={...mockHass,states};
+    const absent=r.querySelector('#status-departures_entity').textContent;e.remove();return {snapshot,empty,unavailable,missing,absent,focus,draft,events,calls:mockCalls.length};
+  });
+  assert.equal(result.snapshot.sections,5);assert.equal(result.snapshot.open,true);assert.match(result.snapshot.optional,/Facultatif/);
+  assert.ok(result.snapshot.options.every(id=>id.startsWith('sensor.')));assert.match(result.snapshot.initial,/30/);
+  assert.match(result.empty,/: 0$/);assert.match(result.unavailable,/indisponible/);assert.match(result.missing,/absent/);assert.match(result.absent,/introuvable/);
+  assert.equal(result.focus,true);assert.equal(result.draft,'sensor.pending');assert.equal(result.events,0);assert.equal(result.calls,0);
+});
+
+test('Détection assistée : ambiguïtés, validation explicite et conservation des options',async()=>{
+  const result=await page.evaluate(()=>{
+    const states={...mockHass.states,'text.fr24_airport_a':{state:'LFPB',attributes:{friendly_name:'Aéroport A'}},'text.fr24_airport_b':{state:'LOWW',attributes:{friendly_name:'Aéroport B'}},'sensor.fr24_departures':{state:'0',attributes:{flights:[]}},'sensor.fr24_arrivals':{state:'0',attributes:{flights:[]}},'sensor.fr24_track':{state:'0',attributes:{flights:[]}},'text.fr24_add':{state:'',attributes:{}},'text.fr24_remove':{state:'',attributes:{}},'button.fr24_clear':{state:'',attributes:{}},'light.fr24_departures':{state:'off',attributes:{}}};
+    const e=document.createElement('oasis-flightradar-card-editor');e.hass={...mockHass,states};e.setConfig({type:mockConfig.type,airport_timezones:{LOWW:'Europe/Vienna'},local_images:{LOWW:{url:'/local/vienna.jpg'}},table_animations:false});document.body.append(e);
+    const updates=[];e.addEventListener('config-changed',event=>updates.push(event.detail.config));e.shadowRoot.querySelector('[data-action=detect]').click();
+    const before=updates.length,airport=e.shadowRoot.querySelector('[data-suggestion=airport_entity]'),ambiguous=airport.value,candidates=[...airport.options].map(o=>o.value),departure=e.shadowRoot.querySelector('[data-suggestion=departures_entity]').value;
+    airport.value='text.fr24_airport_b';airport.dispatchEvent(new Event('change'));
+    e.hass={...mockHass,states,locale:{language:'hu'}};const draftPreserved=e.shadowRoot.querySelector('[data-suggestion=airport_entity]').value;
+    e.shadowRoot.querySelector('[data-action=apply]').click();const config=updates[0];
+    e.shadowRoot.querySelector('[data-action=detect]').click();const kept=e.shadowRoot.querySelector('[data-suggestion=airport_entity]').value;
+    e.remove();return {before,ambiguous,candidates,departure,draftPreserved,kept,config,events:updates.length,calls:mockCalls.length};
+  });
+  assert.equal(result.before,0);assert.equal(result.ambiguous,'');assert.deepEqual(result.candidates,['','text.fr24_airport_a','text.fr24_airport_b']);
+  assert.equal(result.departure,'sensor.fr24_departures');assert.equal(result.draftPreserved,'text.fr24_airport_b');assert.equal(result.kept,'text.fr24_airport_b');
+  assert.equal(result.config.airport_entity,'text.fr24_airport_b');assert.equal(result.config.departures_entity,'sensor.fr24_departures');assert.equal(result.config.table_animations,false);
+  assert.deepEqual(result.config.airport_timezones,{LOWW:'Europe/Vienna'});assert.equal(result.config.local_images.LOWW.url,'/local/vienna.jpg');assert.equal(result.config.read_only,undefined);assert.equal(result.events,1);assert.equal(result.calls,0);
+});
+
+test('Éditeur : bascule de sécurité, valeurs conservées et saisies invalides bloquées',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.hass=mockHass;e.setConfig({...mockConfig,departures_fields:{city:'custom.city'},extra_option:{keep:true}});document.body.append(e);let events=0;e.addEventListener('config-changed',()=>events++);
+    const r=e.shadowRoot,check=r.querySelector('[data-key=read_only]'),container=r.querySelector('[data-key=add_entity]').closest('div');
+    const hidden=container.hidden;check.checked=true;check.dispatchEvent(new Event('change'));const enabled=e._config.read_only===false&&!container.hidden;
+    check.checked=false;check.dispatchEvent(new Event('change'));const preserved=e._config.add_entity;
+    const input=r.querySelector('[data-key=departures_entity]');input.value='light.kitchen';input.dispatchEvent(new Event('change'));const invalidEntity=e._config.departures_entity;
+    const rows=r.querySelector('[data-key=visible_rows]');rows.value='31';rows.dispatchEvent(new Event('change'));const invalidRows=e._config.visible_rows;
+    const attr=r.querySelector('[data-key=flights_attribute]');attr.value='journeys';attr.dispatchEvent(new Event('change'));
+    e.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'1',attributes:{journeys:[{}]}}}};
+    const diagnostic=r.querySelector('#status-departures_entity').textContent,config=e._config;e.remove();return {hidden,enabled,preserved,invalidEntity,invalidRows,config,diagnostic,events,calls:mockCalls.length};
+  });
+  assert.equal(result.hidden,true);assert.equal(result.enabled,true);assert.equal(result.preserved,'text.demo_add');assert.equal(result.invalidEntity,'sensor.demo_departures');assert.equal(result.invalidRows,undefined);
+  assert.deepEqual(result.config.departures_fields,{city:'custom.city'});assert.deepEqual(result.config.extra_option,{keep:true});assert.equal(result.config.read_only,true);assert.match(result.diagnostic,/: 1$/);assert.equal(result.events,3);assert.equal(result.calls,0);
+});
+
+test('Éditeur : noms malveillants, langues et accordéons',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.hass={...mockHass,states:{...mockHass.states,'sensor.fr24_departures':{state:'0',attributes:{friendly_name:'<img src=x onerror=alert(1)>',flights:[]}}}};e.setConfig(mockConfig);document.body.append(e);
+    const r=e.shadowRoot;r.querySelector('[data-section=advanced]').open=true;
+    e.hass={...mockHass,locale:{language:'ar'}};const rtl=e.dir,opened=e.shadowRoot.querySelector('[data-section=advanced]').open;
+    e.hass={...mockHass,locale:{language:'xx'}};const english=e.shadowRoot.querySelector('summary').textContent;
+    const images=e.shadowRoot.querySelectorAll('img').length,events=mockCalls.length;e.remove();return {rtl,opened,english,images,events};
+  });assert.equal(result.rtl,'rtl');assert.equal(result.opened,true);assert.equal(result.english,'Data');assert.equal(result.images,0);assert.equal(result.events,0);
+});
+
+test('Éditeur mobile : sections utilisables, listes nommées et aucun débordement',async()=>{
+  await page.setViewportSize({width:390,height:900});
+  await page.evaluate(()=>{const e=document.createElement('oasis-flightradar-card-editor');e.setConfig(mockConfig);e.hass={...mockHass,states:{...mockHass.states,'sensor.named_departures':{state:'0',attributes:{friendly_name:'Départs Budapest',flights:[]}},'button.demo_clear':{state:'unknown',attributes:{}}}};document.querySelector('oasis-flightradar-card').remove();document.body.append(e);});
+  const editor=page.locator('oasis-flightradar-card-editor');
+  await editor.locator('summary').filter({hasText:'Affichage'}).click();
+  await editor.locator('[data-key=visible_rows]').fill('12');await editor.locator('[data-key=visible_rows]').press('Tab');
+  await editor.locator('summary').filter({hasText:'Vols suivis'}).click();
+  await editor.locator('[data-key=read_only]').check();
+  assert.equal(await editor.locator('[data-key=add_entity]').isVisible(),true);
+  const result=await page.evaluate(()=>{const e=document.querySelector('oasis-flightradar-card-editor'),r=e.shadowRoot;return {overflow:document.documentElement.scrollWidth>innerWidth,rows:e._config.visible_rows,option:r.querySelector('option[value="sensor.named_departures"]').label,button:r.querySelector('#status-clear_entity').textContent,calls:mockCalls.length};});
+  assert.equal(result.overflow,false);assert.equal(result.rows,12);assert.match(result.option,/Départs Budapest/);assert.match(result.button,/disponible/);assert.equal(result.calls,0);
+});
+test('Photos et fuseaux : validation atomique, métadonnées conservées et configuration source intacte',async()=>{
+  const result=await page.evaluate(()=>{
+    const source={...mockConfig,local_images:{LFPB:{city:'Paris',url:'/local/paris.jpg',credit:'Auteur',custom:{keep:true}},LOWW:{url:'/local/vienna.jpg'}},airport_timezones:{LFPB:'Europe/Paris',LOWW:'Europe/Vienna'},extra:{keep:true}};
+    const before=JSON.stringify(source),e=document.createElement('oasis-flightradar-card-editor');e.setConfig(source);e.hass=mockHass;document.body.append(e);let events=0;e.addEventListener('config-changed',()=>events++);
+    const row=e.shadowRoot.querySelector('[data-airport-row]');
+    const input=(key,value)=>{const n=row.querySelector(`[data-airport-field=${key}]`);n.value=value;n.dispatchEvent(new Event('input'));};
+    input('city','Paris Le Bourget');input('url','https://example.org/paris.jpg');input('zone','America/New_York');
+    const draftEvents=events;row.querySelector('[data-airport-action=save]').click();
+    const saved=JSON.parse(JSON.stringify(e._config));
+    const c=mountCard(saved),zone=c._airportClock._zone;c.remove();
+    const clean=JSON.stringify(source)===before;e.remove();return {draftEvents,events,saved,zone,clean,calls:mockCalls.length};
+  });
+  assert.equal(result.draftEvents,0);assert.equal(result.events,1);assert.equal(result.clean,true);assert.equal(result.zone,'America/New_York');
+  assert.deepEqual(result.saved.local_images.LFPB,{city:'Paris Le Bourget',url:'https://example.org/paris.jpg',credit:'Auteur',custom:{keep:true}});
+  assert.equal(result.saved.local_images.LOWW.url,'/local/vienna.jpg');assert.equal(result.saved.airport_timezones.LOWW,'Europe/Vienna');assert.deepEqual(result.saved.extra,{keep:true});assert.equal(result.calls,0);
+});
+
+test('Photos et fuseaux : doublons, OACI, URL et fuseaux invalides sans événement',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.setConfig({...mockConfig,local_images:{LFPB:{url:'/local/p.jpg'}}});e.hass=mockHass;document.body.append(e);let events=0;e.addEventListener('config-changed',()=>events++);
+    const before=JSON.stringify(e._config);e.shadowRoot.querySelector('[data-airport-action=add]').click();
+    const row=e.shadowRoot.querySelectorAll('[data-airport-row]')[1];
+    const fill=(code,url,zone)=>{for(const [key,value]of Object.entries({code,url,zone})){const n=row.querySelector(`[data-airport-field=${key}]`);n.value=value;n.dispatchEvent(new Event('input'));}row.querySelector('[data-airport-action=save]').click();return row.querySelector('[role=status]').textContent;};
+    const messages=[fill('LFPB','/local/p.jpg','UTC'),fill('XYZ','/local/p.jpg','UTC'),fill('LOWW','javascript:alert(1)','UTC'),fill('LOWW','//evil.test/p.jpg','UTC'),fill('LOWW','http://evil.test/p.jpg','UTC'),fill('LOWW','https://','UTC'),fill('LOWW','https://user:secret@example.org/p.jpg','UTC'),fill('LOWW','/local/p.jpg','Not/AZone'),fill('LOWW','','')];
+    const unchanged=JSON.stringify(e._config)===before,images=e.shadowRoot.querySelectorAll('img').length;e.remove();return {messages,events,unchanged,images,calls:mockCalls.length};
+  });
+  assert.match(result.messages[0],/existe déjà/);assert.match(result.messages[1],/OACI invalide/);for(const message of result.messages.slice(2,7))assert.match(message,/Photo invalide/);
+  assert.match(result.messages[7],/Fuseau horaire invalide/);assert.match(result.messages[8],/Renseignez/);assert.equal(result.events,0);assert.equal(result.unchanged,true);assert.equal(result.images,0);assert.equal(result.calls,0);
+});
+
+test('Aéroports personnalisés : ajout, renommage et retrait ciblé sans toucher aux autres entrées',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.setConfig({...mockConfig,local_images:{LFPB:{url:'/local/p.jpg',city:'Paris'},LOWW:{url:'/local/v.jpg'}},airport_timezones:{LFPB:'Europe/Paris',LOWW:'Europe/Vienna'}});document.body.append(e);let events=0;e.addEventListener('config-changed',()=>events++);
+    let row=e.shadowRoot.querySelector('[data-airport-row]');const code=row.querySelector('[data-airport-field=code]');code.value=' lfbo ';code.dispatchEvent(new Event('input'));row.querySelector('[data-airport-action=save]').click();
+    const renamed=JSON.parse(JSON.stringify(e._config));
+    e.shadowRoot.querySelector('[data-airport-action=add]').click();row=e.shadowRoot.querySelectorAll('[data-airport-row]')[2];
+    for(const [key,value]of Object.entries({code:'KJFK',zone:'UTC'})){const n=row.querySelector(`[data-airport-field=${key}]`);n.value=value;n.dispatchEvent(new Event('input'));}row.querySelector('[data-airport-action=save]').click();
+    const added=e._config.airport_timezones.KJFK;
+    e.shadowRoot.querySelector('[data-airport-row] [data-airport-action=remove]').click();
+    const removed=JSON.parse(JSON.stringify(e._config)),before=events;
+    e.shadowRoot.querySelector('[data-airport-action=add]').click();e.shadowRoot.querySelectorAll('[data-airport-row]')[2].querySelector('[data-airport-action=remove]').click();
+    const discarded=events===before;e.remove();return {renamed,added,removed,discarded,events,calls:mockCalls.length};
+  });
+  assert.equal(result.renamed.local_images.LFPB,undefined);assert.equal(result.renamed.airport_timezones.LFPB,undefined);assert.equal(result.renamed.local_images.LFBO.city,'Paris');assert.equal(result.renamed.airport_timezones.LFBO,'Europe/Paris');
+  assert.equal(result.added,'UTC');assert.equal(result.removed.local_images.LFBO,undefined);assert.equal(result.removed.airport_timezones.LFBO,undefined);assert.equal(result.removed.local_images.LOWW.url,'/local/v.jpg');assert.equal(result.removed.airport_timezones.KJFK,'UTC');assert.equal(result.discarded,true);assert.equal(result.events,3);assert.equal(result.calls,0);
+});
+
+test('Éditeur : le clic suivant une saisie survit à l’écho de configuration HA',async()=>{
+  await page.evaluate(()=>{
+    document.querySelector('oasis-flightradar-card').remove();
+    const e=document.createElement('oasis-flightradar-card-editor');e.hass=mockHass;e.setConfig(mockConfig);document.body.append(e);
+    e.shadowRoot.querySelector('[data-section=display]').open=true;
+    e.addEventListener('config-changed',event=>e.setConfig(event.detail.config));
+  });
+  const editor=page.locator('oasis-flightradar-card-editor');
+  await editor.locator('[data-key=visible_rows]').fill('3');
+  await editor.locator('[data-key=table_animations]').click();
+  const result=await page.evaluate(()=>{
+    const e=document.querySelector('oasis-flightradar-card-editor');
+    return {rows:e._config.visible_rows,animations:e._config.table_animations,calls:mockCalls.length};
+  });
+  assert.deepEqual(result,{rows:3,animations:false,calls:0});
+});
+
+test('Formulaires : brouillons préservés lors des langues, états HA et échos de configuration',async()=>{
+  const result=await page.evaluate(()=>{
+    const e=document.createElement('oasis-flightradar-card-editor');e.setConfig(mockConfig);e.hass=mockHass;document.body.append(e);let events=0;e.addEventListener('config-changed',event=>{events++;e.setConfig(event.detail.config);});
+    e.shadowRoot.querySelector('[data-section=online]').open=true;e.shadowRoot.querySelector('[data-airport-action=add]').click();
+    const type=(key,value)=>{const input=e.shadowRoot.querySelector(`[data-airport-field=${key}]`);input.value=value;input.dispatchEvent(new Event('input'));};
+    type('code','LHBP');type('city','<img src=x onerror=alert(1)>');type('url','/local/b.jpg');type('zone','Europe/Budapest');
+    e.hass={...mockHass,locale:{language:'hu'}};const translated=e.shadowRoot.querySelector('[data-airport-action=save]').textContent;
+    e.hass={...mockHass,locale:{language:'hu'},states:{...mockHass.states}};
+    const before=events;e.shadowRoot.querySelector('[data-key=table_animations]').click();
+    const kept=e.shadowRoot.querySelector('[data-airport-field=city]').value,open=e.shadowRoot.querySelector('[data-section=online]').open;
+    e.shadowRoot.querySelector('[data-airport-action=save]').click();
+    const city=e._config.local_images.LHBP.city,images=e.shadowRoot.querySelectorAll('img').length;
+    e.setConfig({...e._config,local_images:{LFPB:{url:'/local/new.jpg'}},airport_timezones:{LFPB:'Europe/Paris'}});
+    const external=[...e.shadowRoot.querySelectorAll('[data-airport-field=code]')].map(n=>n.value);e.remove();return {translated,before,kept,open,city,images,external,events,calls:mockCalls.length};
+  });
+  assert.equal(result.translated,'Beállítások mentése');assert.equal(result.before,0);assert.match(result.kept,/<img/);assert.equal(result.city,result.kept);assert.equal(result.open,true);assert.equal(result.images,0);assert.deepEqual(result.external,['LFPB']);assert.equal(result.events,2);assert.equal(result.calls,0);
+});
+
+test('Correspondances : chemins imbriqués, validation, retour aux valeurs par défaut et extras conservés',async()=>{
+  const result=await page.evaluate(()=>{
+    const source={...mockConfig,departures_fields:{time:'custom.time',city:'',extra:'keep'},arrivals_fields:{city:'route.city'},extra:'unchanged'},before=JSON.stringify(source);
+    const e=document.createElement('oasis-flightradar-card-editor');e.setConfig(source);e.hass=mockHass;document.body.append(e);let events=0;e.addEventListener('config-changed',()=>events++);
+    const field=key=>e.shadowRoot.querySelector(`[data-key="${key}"]`),input=field('departures_fields.time');input.value='schedule.departure';input.dispatchEvent(new Event('change'));
+    const invalid=field('departures_fields.flight');invalid.value='flight..number';invalid.dispatchEvent(new Event('change'));const rejected=!Object.hasOwn(e._config.departures_fields,'flight');
+    input.value='';input.dispatchEvent(new Event('change'));const placeholder=input.placeholder;
+    const c=mountCard(e._config);c.remove();
+    const config=e._config,clean=JSON.stringify(source)===before;e.remove();return {config,rejected,placeholder,clean,events,calls:mockCalls.length};
+  });
+  assert.equal(result.config.departures_fields.time,undefined);assert.equal(result.config.departures_fields.city,'');assert.equal(result.config.departures_fields.extra,'keep');assert.equal(result.config.arrivals_fields.city,'route.city');assert.equal(result.config.extra,'unchanged');assert.equal(result.rejected,true);assert.equal(result.placeholder,'time_scheduled_departure');assert.equal(result.clean,true);assert.equal(result.events,2);assert.equal(result.calls,0);
+});
+
+test('Photos et correspondances : saisie mobile sans débordement ni requête réseau',async()=>{
+  await page.setViewportSize({width:390,height:900});
+  await page.evaluate(()=>{document.querySelector('oasis-flightradar-card').remove();const e=document.createElement('oasis-flightradar-card-editor');e.hass=mockHass;e.setConfig(mockConfig);document.body.append(e);});
+  const editor=page.locator('oasis-flightradar-card-editor');await editor.locator('[data-section=online] summary').click();await editor.locator('[data-airport-action=add]').click();
+  await editor.locator('[data-airport-field=code]').fill('LOWW');await editor.locator('[data-airport-field=zone]').fill('Europe/Vienna');await editor.locator('[data-airport-action=save]').click();
+  await editor.locator('[data-section=advanced] summary').click();await editor.locator('[data-key="arrivals_fields.city"]').fill('route.destination.city');await editor.locator('[data-key="arrivals_fields.city"]').press('Tab');
+  const result=await page.evaluate(()=>{const e=document.querySelector('oasis-flightradar-card-editor');return {overflow:document.documentElement.scrollWidth>innerWidth,zone:e._config.airport_timezones.LOWW,city:e._config.arrivals_fields.city,zones:e.shadowRoot.querySelector('#airport-timezones').options.length,calls:mockCalls.length};});
+  assert.equal(result.overflow,false);assert.equal(result.zone,'Europe/Vienna');assert.equal(result.city,'route.destination.city');assert.ok(result.zones>=7);assert.equal(result.calls,0);
+});
+
 test('Premier choix d’aéroport et bouton jamais utilisé',async()=>{
   const result=await page.evaluate(async()=>{mockHass.states['text.demo_airport']={state:'',attributes:{}};mockHass.states['button.demo_clear']={state:'unknown',attributes:{}};const c=mountCard({read_only:false});c._selector._open();c._selector._select('LFPB');const initial=c._selector._apply.disabled;await c._selector._save();const clearAvailable=c._actionAvailable('clear');return {initial,clearAvailable,calls:mockCalls.length};});assert.equal(result.initial,false);assert.equal(result.clearAvailable,true);assert.equal(result.calls,1);
 });
@@ -184,7 +369,7 @@ test('Panneaux : roue exacte, ligne suivante après la précédente, hors écran
     const c=document.querySelector('oasis-flightradar-card'),engine=c._boardViews.get('departures').engine;
     const flights=mockHass.states['sensor.demo_departures'].attributes.flights.map((f,i)=>({...f,airport_city:[0,1,29].includes(i)?'D':f.airport_city}));
     c.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'30',attributes:{flights}}}};
-    const row=i=>engine.body.children[i].children[1].querySelector('.flap').dataset.char;
+    const row=i=>engine.body.children[i].children[1].querySelector('.flap')?.dataset.char||engine.body.children[i].children[1]._target.trim();
     const queue=engine.queue.map(j=>j.row.sectionRowIndex),trace=[];
     // Horloge synthétique : aucune attente ni service réel.
     for(const time of [0,70,140,210]){cancelAnimationFrame(engine.frame);engine.tick(time);trace.push(row(0));}
@@ -209,7 +394,7 @@ test('Panneaux : nouvelle cible remplace la précédente et mouvement réduit sa
 });
 test('Panneaux : cinq heures, six vol et maximum des colonnes sur toutes les lignes',async()=>{
   await page.emulateMedia({reducedMotion:'reduce'});
-  const result=await page.evaluate(()=>{const c=document.querySelector('oasis-flightradar-card'),e=c._boardViews.get('departures').engine;const flights=mockHass.states['sensor.demo_departures'].attributes.flights.map((f,i)=>({...f,airport_city:i===29?'ABCDEFGHIJKLMNOPQRST':'PARIS',flight_number:'AB12345',status_text:i===29?'ANNULATION CONFIRMEE':'OK'}));c.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'30',attributes:{flights}}}};return {counts:[...e.body.children[0].children].map(td=>td.querySelectorAll('.flap').length),same:[...e.body.children[29].children].map(td=>td.querySelectorAll('.flap').length),flight:[...e.body.children[0].children[2].querySelectorAll('.flap')].map(n=>n.dataset.char).join(''),title:e.body.children[0].children[2].title};});assert.deepEqual(result.counts,[5,20,6,20]);assert.deepEqual(result.same,result.counts);assert.equal(result.flight,'AB1234');assert.equal(result.title,'AB12345');
+  const result=await page.evaluate(()=>{const c=document.querySelector('oasis-flightradar-card'),e=c._boardViews.get('departures').engine;const flights=mockHass.states['sensor.demo_departures'].attributes.flights.map((f,i)=>({...f,airport_city:i===29?'ABCDEFGHIJKLMNOPQRST':'PARIS',flight_number:'AB12345',status_text:i===29?'ANNULATION CONFIRMEE':'OK'}));c.hass={...mockHass,states:{...mockHass.states,'sensor.demo_departures':{state:'30',attributes:{flights}}}};return {counts:[...e.body.children[0].children].map(td=>td.querySelectorAll('.flap').length),same:[...e.body.children[29].children].map(td=>td._target.length),flight:[...e.body.children[0].children[2].querySelectorAll('.flap')].map(n=>n.dataset.char).join(''),title:e.body.children[0].children[2].title};});assert.deepEqual(result.counts,[5,20,6,20]);assert.deepEqual(result.same,result.counts);assert.equal(result.flight,'AB1234');assert.equal(result.title,'AB12345');
 });
 test('Départs entièrement avant Arrivées, sans animations simultanées',async()=>{
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -256,6 +441,28 @@ test('Téléphone uniquement : caractères lisibles et défilement horizontal li
   const tablet=await page.evaluate(()=>[...document.querySelector('oasis-flightradar-card').shadowRoot.querySelectorAll('.scroll')].map(s=>({client:s.clientWidth,scroll:s.scrollWidth,flap:getComputedStyle(s.querySelector('.flap')).width,left:s.scrollLeft})));
   assert.ok(tablet.every(s=>s.scroll<=s.client+1),JSON.stringify(tablet));
 });
+test('Panneaux légers : toutes les données conservées, décoration bornée et scroll vers la dernière ligne',async()=>{
+  const result=await page.evaluate(()=>{
+    const flights=Array.from({length:50},(_,i)=>({airport_city:'DESTINATION '+i,flight_number:'AB1234',status_text:'ESTIMATED DEPARTURE 17:45'}));
+    const states={...mockHass.states};for(const id of ['sensor.demo_departures','sensor.demo_arrivals'])states[id]={state:'50',attributes:{flights}};
+    mockHass={...mockHass,states};const c=mountCard({visible_rows:3,table_animations:false}),e=c._boardViews.get('departures').engine;
+    const rows=e.body.children.length,initial=c.shadowRoot.querySelectorAll('.boards .flap').length;
+    const last=e.body.children[49],hiddenPanels=last.querySelectorAll('.flap').length,label=last.children[1].querySelector('.sr-only').textContent;
+    const changed=flights.map((f,i)=>i===49?{...f,airport_city:'LATEST DESTINATION'}:f);
+    c.hass={...mockHass,states:{...states,'sensor.demo_departures':{state:'50',attributes:{flights:changed}}}};
+    const scrollHeight=e.scroll.scrollHeight;e.scroll.scrollTop=scrollHeight;e.scroll.dispatchEvent(new Event('scroll'));
+    const shown=[...last.children[1].querySelectorAll('.flap')].map(el=>el.dataset.char).join('').trim();
+    const detached=e.body.children[0].querySelectorAll('.flap').length;
+    const bottom={position:e.scroll.scrollTop,height:e.scroll.scrollHeight,panels:c.shadowRoot.querySelectorAll('.boards .flap').length,queue:e.queue.length};
+    e.scroll.scrollTop=0;e.scroll.dispatchEvent(new Event('scroll'));
+    const restored=e.body.children[0].querySelectorAll('.flap').length>0;
+    c.remove();return {rows,initial,hiddenPanels,label,shown,detached,bottom,scrollHeight,restored,calls:mockCalls.length};
+  });
+  assert.equal(result.rows,50);assert.ok(result.initial<1500,result.initial);assert.equal(result.hiddenPanels,0);assert.equal(result.label,'DESTINATION 49');
+  assert.equal(result.shown,'LATEST DESTINATION');assert.equal(result.detached,0);assert.ok(result.bottom.position>1000);assert.equal(result.bottom.height,result.scrollHeight);
+  assert.ok(result.bottom.panels<1500,result.bottom.panels);assert.equal(result.bottom.queue,0);assert.equal(result.restored,true);assert.equal(result.calls,0);
+});
+
 test('Secondes instantanées sur les deux horloges ; heures et minutes toujours animées',async()=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   const result=await page.evaluate(()=>{const c=document.querySelector('oasis-flightradar-card');const results=[c._localClock,c._airportClock].map(clock=>{clock._stop();clock._syncZone=()=>false;let fields=['12','34','59'];clock._formatter={formatToParts:()=>['hour','minute','second'].map((type,i)=>({type,value:fields[i]}))};clock._tick(false);fields=['12','35','00'];clock._tick(true);const minute=clock.shadowRoot.querySelectorAll('.minutes .flipping').length;const seconds=[...clock.shadowRoot.querySelectorAll('.seconds .digit')].map(d=>({animated:d.classList.contains('flipping'),top:d.querySelector('.top.base span').textContent,bottom:d.querySelector('.bottom.base span').textContent}));clock._stop();fields=['13','35','01'];clock._tick(true);const hour=clock.shadowRoot.querySelectorAll('.hours .flipping').length,secondAnimated=clock.shadowRoot.querySelectorAll('.seconds .flipping').length;clock._stop();return {minute,hour,seconds,secondAnimated};});c.remove();return {results,calls:mockCalls.length};});for(const r of result.results){assert.ok(r.minute>0);assert.ok(r.hour>0);assert.equal(r.secondAnimated,0);assert.deepEqual(r.seconds,[{animated:false,top:'0',bottom:'0'},{animated:false,top:'0',bottom:'0'}]);}assert.equal(result.calls,0);

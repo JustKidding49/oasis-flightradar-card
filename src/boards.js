@@ -9,7 +9,7 @@ class OasisSplitBoard {
     this.animate=animate;this.rotate=rotate;
     this.scroll=scroll;this.body=body;this.queue=[];this.frame=0;
     this.scheduler=scheduler;scheduler?.engines.push(this);
-    this.check=()=>this.prune();
+    this.check=()=>{this.refreshPanels();this.prune();};
     this.motion=matchMedia('(prefers-reduced-motion: reduce)');
     this.listen();
   }
@@ -31,6 +31,25 @@ class OasisSplitBoard {
     const el=document.createElement('span');el.className='flap';el.dataset.char=char;
     for(const name of ['fall','rise']){const face=document.createElement('span');face.className='face '+name;el.append(face);}
     return el;
+  }
+  panelRange() {
+    // Les lignes restent dans le tableau (hauteur, lecteurs d'écran, scroll).
+    // Seuls leurs nombreux panneaux décoratifs sont montés à proximité.
+    const height=this.body.firstElementChild?.offsetHeight||32;
+    const viewport=this.scroll.clientHeight||(Number(getComputedStyle(this.scroll).getPropertyValue('--visible-rows'))||10)*height;
+    return [Math.max(0,Math.floor(this.scroll.scrollTop/height)-2),Math.ceil((this.scroll.scrollTop+viewport)/height)+2];
+  }
+  refreshPanels() {
+    const [start,end]=this.panelRange();
+    [...this.body.children].forEach((row,index)=>{
+      if(!row.firstElementChild?._target)return;
+      if(index<start||index>=end){
+        this.queue=this.queue.filter(job=>{if(job.row!==row)return true;this.settle(job);return false;});
+        for(const cell of row.children){const word=cell.querySelector('.flap-word');if(word.children.length)word.replaceChildren();}
+      }else{
+        for(const cell of row.children){const word=cell.querySelector('.flap-word');if(!word.children.length)word.replaceChildren(...[...cell._target].map(char=>this.flap(char)));}
+      }
+    });
   }
   settle(job) {
     for(const slot of job.slots){slot.el.dataset.char=slot.target;slot.el.classList.remove('flip-a','flip-b');delete slot.el.dataset.old;}
@@ -57,6 +76,7 @@ class OasisSplitBoard {
     if(!columns){columns=document.createElement('colgroup');this.scroll.querySelector('table').prepend(columns);}
     columns.replaceChildren(...widths.map(count=>{const col=document.createElement('col');col.style.width=`${100*(count+2)/(total+8)}%`;return col;}));
     while(this.body.children.length>values.length){const row=this.body.lastChild;this.queue=this.queue.filter(j=>j.row!==row);row.remove();}
+    const [panelStart,panelEnd]=this.panelRange();
     values.forEach((texts,index)=>{
       let row=this.body.children[index];const added=!row;
       if(added){row=document.createElement('tr');for(let i=0;i<4;i++){const cell=document.createElement('td'),label=document.createElement('span'),word=document.createElement('span');label.className='sr-only';word.className='flap-word';word.setAttribute('aria-hidden','true');cell.append(label,word);row.append(cell);}this.body.append(row);}
@@ -71,6 +91,7 @@ class OasisSplitBoard {
         const cell=row.children[i],word=cell.querySelector('.flap-word'),target=oasisFlapText(text).slice(0,widths[i]).padEnd(widths[i],' ');
         word.style.setProperty('--flap-count',widths[i]);
         cell.title=String(text);cell.querySelector('.sr-only').textContent=String(text);cell._target=target;
+        if(index<panelStart||index>=panelEnd){if(word.children.length)word.replaceChildren();return;}
         const length=Math.max(word.children.length,target.length);
         while(word.children.length<length)word.append(this.flap(' '));
         [...word.children].forEach((el,n)=>{
@@ -82,7 +103,7 @@ class OasisSplitBoard {
       if(instant||!this.animate||initial||!slots.length||!this.visible(row))this.settle(job);else this.queue.push(job);
     });
     this.queue.sort((a,b)=>a.row.rowIndex-b.row.rowIndex);
-    this.prune();this.schedule();
+    this.refreshPanels();this.prune();this.schedule();
   }
   schedule(){if(this.scheduler){this.scheduler.schedule();return;}if(this.queue.length&&!this.frame)this.frame=requestAnimationFrame(t=>this.tick(t));}
   tick(time) {
