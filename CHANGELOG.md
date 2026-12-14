@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9 — Western Sydney International
+
+- Add Sydney Ouest / Western Sydney International (Nancy-Bird Walton) Airport: ICAO `YSWS`, IATA `WSI`, Australia. The catalog now contains 1,154 airports; Sydney Kingsford Smith (`YSSY` / `SYD`) remains a separate entry.
+- Include Sydney city labels for the 13 supported languages and searches by code, French name and official English name.
+- Embed `Australia/Sydney` for YSWS, including daylight-saving changes, without an online time-zone lookup.
+- 53 offline automated tests, including YSWS search, read-only provisional selection, the existing Sydney airport and both seasonal UTC offsets.
+- Update through HACS and reload the frontend. Manual installations should use `?v=0.1.9`. No integration or entity configuration migration is required.
+
 ## 0.1.8 — Guided configuration and lighter flight boards
 
 ### Added

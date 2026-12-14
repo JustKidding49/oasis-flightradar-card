@@ -679,6 +679,28 @@
     "iata": "PHE"
   },
   {
+    "code": "YSWS",
+    "name": "Sydney Ouest · Western Sydney International (Nancy-Bird Walton) Airport",
+    "city": "Sydney",
+    "country": "Australie",
+    "iata": "WSI",
+    "city_names": {
+      "fr": "Sydney",
+      "en": "Sydney",
+      "de": "Sydney",
+      "es": "Sídney",
+      "it": "Sydney",
+      "hu": "Sydney",
+      "pt": "Sydney",
+      "id": "Sydney",
+      "zh": "悉尼",
+      "hi": "सिडनी",
+      "bn": "সিডনি",
+      "ar": "سيدني",
+      "ur": "سڈنی"
+    }
+  },
+  {
     "code": "YSSY",
     "name": "Sydney (Mascot) · Sydney Kingsford Smith International Airport",
     "city": "Sydney (Mascot)",

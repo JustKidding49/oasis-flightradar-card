@@ -31,7 +31,7 @@ class OasisFr24Clock extends HTMLElement {
     EGBB:'Europe/London',EGPH:'Europe/London',EGKK:'Europe/London',EGLL:'Europe/London',EGGW:'Europe/London',EGSS:'Europe/London',EGCC:'Europe/London',
     UUEE:'Europe/Moscow',UUDD:'Europe/Moscow',UUWW:'Europe/Moscow',ULLI:'Europe/Moscow',
     ESSA:'Europe/Stockholm',LSGG:'Europe/Paris',LSZH:'Europe/Zurich',LKPR:'Europe/Prague',LTFM:'Europe/Istanbul',
-    KJFK:'America/New_York',RJTT:'Asia/Tokyo'
+    KJFK:'America/New_York',RJTT:'Asia/Tokyo',YSWS:'Australia/Sydney'
   };
   constructor() {
     super();

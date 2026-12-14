@@ -135,7 +135,26 @@ after(async()=>{await browser?.close();});
 beforeEach(async()=>{await page?.close();page=await browser.newPage({viewport:{width:1200,height:1000},timezoneId:'America/New_York'});await page.route('**/*',route=>route.abort());await page.setContent('<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:20px;background:#1a1a17"></body></html>');await page.addScriptTag({content:fs.readFileSync(path.join(root,'dist/oasis-flightradar-card.js'),'utf8')});await page.addScriptTag({content:fs.readFileSync(path.join(__dirname,'fixture.js'),'utf8')});await page.waitForFunction(()=>document.querySelector('oasis-flightradar-card')?._rendered);await page.evaluate(()=>{for(const view of document.querySelector('oasis-flightradar-card')._boardViews.values()){view.engine.animate=true;view.engine.rotate=true;const update=view.engine.update.bind(view.engine);view.engine.update=(values,message)=>update(values,message);}});});
 test('Carte autonome : catalogue, fuseaux, tables et suivi',async()=>{
   const result=await page.evaluate(()=>{const c=document.querySelector('oasis-flightradar-card');return {airports:c._selector._airports.length,bourget:c._selector._airports.find(a=>a.code==='LFPB').name,local:c._localClock._zone,airport:c._airportClock._zone,rows:c.shadowRoot.querySelectorAll('tbody tr').length,flight:c.shadowRoot.querySelector('.followed').textContent,link:c.shadowRoot.querySelector('.followed a').href,calls:mockCalls.length};});
-  assert.equal(result.airports,1153);assert.equal(result.bourget,'Paris Le Bourget');assert.equal(result.local,'America/New_York');assert.equal(result.airport,'Europe/Paris');assert.equal(result.rows,60);assert.match(result.flight,/OA101/);assert.match(result.link,/abcd1234/);assert.equal(result.calls,0);
+  assert.equal(result.airports,1154);assert.equal(result.bourget,'Paris Le Bourget');assert.equal(result.local,'America/New_York');assert.equal(result.airport,'Europe/Paris');assert.equal(result.rows,60);assert.match(result.flight,/OA101/);assert.match(result.link,/abcd1234/);assert.equal(result.calls,0);
+});
+
+test('Sydney Ouest : recherches OACI/IATA/noms localisés et fuseau embarqué sans service',async()=>{
+  const result=await page.evaluate(()=>{
+    const c=mountCard(),s=c._selector,searches={};s._open();
+    for(const [language,query] of [['fr','YSWS'],['en','WSI'],['fr','Sydney Ouest'],['en','Western Sydney'],['es','Sídney'],['zh','悉尼'],['hu','Sydney']]){
+      c.hass={...mockHass,locale:{language}};s._search.value=query;s._renderResults();
+      searches[language+':'+query]=[...s.shadowRoot.querySelectorAll('.airport')].map(b=>b.dataset.code);
+    }
+    s._select('YSWS');const disabled=s._apply.disabled;
+    const hass={...mockHass,states:{...mockHass.states,'text.demo_airport':{state:'YSWS',attributes:{}}}};
+    c.hass=hass;const zone=c._airportClock._zone;
+    const time=month=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}).format(new Date('2026-'+month+'-15T00:00:00Z'));
+    const airport=s._airports.find(a=>a.code==='YSWS');
+    const result={searches,disabled,zone,january:time('01'),july:time('07'),iata:airport.iata,existing:s._airports.some(a=>a.code==='YSSY'&&a.iata==='SYD'),count:s._airports.filter(a=>a.code==='YSWS').length,calls:mockCalls.length};c.remove();return result;
+  });
+  for(const [query,codes]of Object.entries(result.searches))assert.ok(codes.includes('YSWS'),query);
+  assert.equal(result.disabled,true);assert.equal(result.zone,'Australia/Sydney');assert.equal(result.january,'11');assert.equal(result.july,'10');
+  assert.equal(result.iata,'WSI');assert.equal(result.existing,true);assert.equal(result.count,1);assert.equal(result.calls,0);
 });
 test('Lecture seule : boutons et validation aéroport bloqués',async()=>{
   const result=await page.evaluate(async()=>{const c=document.querySelector('oasis-flightradar-card');c._openAction('clear');c._selector._open();c._selector._select('LHBP');await c._selector._save();return {disabled:[...c.shadowRoot.querySelectorAll('[data-action]')].every(b=>b.disabled),airport:c._selector._apply.disabled,dialog:c._dialog.open,calls:mockCalls.length};});assert.deepEqual(result,{disabled:true,airport:true,dialog:false,calls:0});

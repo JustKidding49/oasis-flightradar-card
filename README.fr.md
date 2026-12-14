@@ -8,6 +8,8 @@ Nom du dépôt validé : **oasis-flightradar-card**. Mainteneur et compte GitHub
 
 **Disponible dans le catalogue officiel HACS depuis le 20 octobre 2026.** Rechercher directement **Oasis Flightradar Card** dans HACS : aucun dépôt personnalisé n’est nécessaire. [Demande approuvée et fusionnée](https://github.com/hacs/default/pull/11540).
 
+Nouveau en **0.1.9** : **Sydney Ouest / Western Sydney International (YSWS, WSI)** est disponible dans la recherche, avec le fuseau `Australia/Sydney` embarqué. Voir les [notes de version](docs/release-v0.1.9.md).
+
 ## Installation rapide — sans dépôt personnalisé
 
 [![Ouvrir Oasis Flightradar Card dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=JustKidding49&repository=oasis-flightradar-card)
@@ -18,7 +20,7 @@ Nom du dépôt validé : **oasis-flightradar-card**. Mainteneur et compte GitHub
 
 Autre méthode : ouvrir **HACS**, rechercher **Oasis Flightradar Card** et la télécharger dans la catégorie **Dashboard**. **Aucun dépôt personnalisé n’est nécessaire.** L’[intégration Flightradar24](https://github.com/AlexandrErohin/home-assistant-flightradar24) doit être configurée séparément. Voir les [instructions détaillées](#installation-hacs-recommandée) et la [configuration](#configuration-minimale).
 
-**Version 0.1.8 : configuration guidée et tableaux allégés.** L’éditeur propose cinq sections, une sélection des entités par nom ou identifiant, une détection à confirmer et des diagnostics. Les panneaux graphiques des tableaux sont créés autour des lignes visibles, tout en conservant les vols et leurs textes. Les 52 tests automatisés passent ; les services restent simulés pendant ces tests. Le défilement horizontal lisible sur téléphone et l’ajustement ordinateur/tablette sont conservés.
+**Version 0.1.9 : configuration guidée et tableaux allégés.** L’éditeur propose cinq sections, une sélection des entités par nom ou identifiant, une détection à confirmer et des diagnostics. Les panneaux graphiques des tableaux sont créés autour des lignes visibles, tout en conservant les vols et leurs textes. Les 53 tests automatisés passent ; les services restent simulés pendant ces tests. Le défilement horizontal lisible sur téléphone et l’ajustement ordinateur/tablette sont conservés.
 
 ## Configuration guidée
 
@@ -40,7 +42,7 @@ L’arabe et l’ourdou utilisent une interface de droite à gauche. L’ordre d
 
 Le catalogue affiche et recherche les villes et pays dans la langue de Home Assistant. En hongrois, `Bécs`, `becs` ou `Ausztria` retrouvent Vienne (`LOWW`, `VIE`). Les noms originaux, les noms anglais et les codes OACI/IATA restent recherchables. Le tri suit les noms traduits. Un changement de langue conserve la recherche et la sélection provisoire sans écrire d’entité.
 
-Les 217 pays/territoires disposent d’un code ISO. Leurs noms sont fournis localement par `Intl.DisplayNames`, avec des noms anglais embarqués en secours. Le snapshot Wikidata du 4 octobre 2026 (CC0) associe des villes aux 845 aéroports sur 1 153 pour lesquels la correspondance est non ambiguë. Les traductions varient selon la langue (760 libellés hongrois). Une traduction manquante utilise l’anglais ; une ville sans correspondance conserve son nom d’origine. La couverture n’est donc pas encore exhaustive. Les noms propres des aéroports et patronymes sont conservés, avec la ville traduite ajoutée si nécessaire. Aucun service de traduction réseau n’est utilisé.
+Les 217 pays/territoires disposent d’un code ISO. Leurs noms sont fournis localement par `Intl.DisplayNames`, avec des noms anglais embarqués en secours. Le snapshot Wikidata du 4 octobre 2026 (CC0) associe des villes aux 845 aéroports sur 1 154 pour lesquels la correspondance est non ambiguë. Les traductions varient selon la langue (760 libellés hongrois). Une traduction manquante utilise l’anglais ; une ville sans correspondance conserve son nom d’origine. La couverture n’est donc pas encore exhaustive. Les noms propres des aéroports et patronymes sont conservés, avec la ville traduite ajoutée si nécessaire. Aucun service de traduction réseau n’est utilisé.
 
 Une entrée `airports` personnalisée peut fournir `country_code` et `city_names`, par exemple `{en: "Vienna", hu: "Bécs"}`. Le changement ne concerne que le catalogue et le sélecteur, pas les données de vols ni les métadonnées des photos du bandeau.
 
@@ -50,7 +52,7 @@ Les dix langues demandées sont choisies selon le nombre total de locuteurs (lan
 
 - Bandeau dynamique d’après l’aéroport suivi ; photos locales prioritaires et crédits des photos Commons conservés.
 - Heure locale du navigateur et heure de l’aéroport, avec gestion des changements d’heure via les fuseaux IANA. Les secondes se mettent à jour instantanément, sans basculement ; les heures et minutes restent animées.
-- Recherche parmi 1 153 aéroports : nom, ville, pays, OACI et IATA ; saisie manuelle d’un code OACI.
+- Recherche parmi 1 154 aéroports : nom, ville, pays, OACI et IATA ; saisie manuelle d’un code OACI.
 - Départs à gauche, arrivées à droite ; dix lignes visibles par défaut, en-têtes fixes et défilement. Sur écran étroit, les tableaux se placent l’un sous l’autre.
 - Tableaux au style panneaux d’aéroport : passage par les caractères intermédiaires, sans rotation des demi-panneaux. Cycle `vide → A…Z → 0…9 → : → - → vide`, parcouru dans le sens le plus court. Une cellule à la fois : Heure → Destination/Origine → Vol → Statut, puis ligne suivante ; Départs avant Arrivées. Seules les lignes visibles s’animent ; premier affichage et lignes hors écran instantanés. Les préférences de réduction du mouvement désactivent le cycle.
 - Cinq panneaux pour l’heure, six pour le numéro de vol. Destination/Origine et Statut sont dimensionnés d’après le texte le plus long parmi tous les vols reçus dans les deux tableaux ensemble, avec des panneaux vides pour compléter les cellules plus courtes. Accents normalisés, autres signes hors alphabet remplacés par des espaces ; texte original conservé pour l’accessibilité et au survol. Un identifiant de vol dépassant six caractères est tronqué visuellement, mais reste complet au survol. Sur ordinateur et tablette, les panneaux s’adaptent à l’espace disponible pour éviter le défilement horizontal.
@@ -88,10 +90,10 @@ Si la carte n’apparaît pas dans la recherche, actualiser HACS et vérifier le
 ## Installation manuelle
 
 1. Copier `dist/oasis-flightradar-card.js` dans le dossier `www` existant de Home Assistant.
-2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.8`, type **module**.
+2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.9`, type **module**.
 3. Ajouter la carte « Oasis Flightradar Card » et renseigner les entités.
 
-Le fichier autonome mesure environ 279 Ko. Le catalogue des 1 153 aéroports est compressé sans perte et décompressé localement, sans requête réseau, grâce à `DecompressionStream` : un navigateur récent est nécessaire. L’installation comme fichier JS reste recommandée pour HACS. Une ressource inline MCP est possible si sa limite et la politique CSP du reverse proxy le permettent. Bumper la version de l’URL lors d’une mise à jour manuelle pour éviter les caches obsolètes.
+Le fichier autonome mesure environ 321 Ko. Le catalogue des 1 154 aéroports est compressé sans perte et décompressé localement, sans requête réseau, grâce à `DecompressionStream` : un navigateur récent est nécessaire. L’installation comme fichier JS reste recommandée pour HACS. Une ressource inline MCP est possible si sa limite et la politique CSP du reverse proxy le permettent. Bumper la version de l’URL lors d’une mise à jour manuelle pour éviter les caches obsolètes.
 
 ## Configuration minimale
 
@@ -163,7 +165,7 @@ Sur un Windows disposant déjà de Microsoft Edge, les tests utilisent Edge par 
 
 Tests : rendu autonome, fuseaux, recherche, lecture seule, confirmations, erreurs, double validation, mobile, tableaux, données absentes, protection contre l’injection HTML, deux instances, éditeur, séquençage Départs/Arrivées, proportions des caractères et chemin minimal sur les 1 521 paires de caractères, ordre cellule par cellule, absence de défilement horizontal sur ordinateur/tablette et défilement horizontal lisible sur téléphone.
 
-Résultat local du candidat 0.1.8 : **52 tests automatisés réussis**, réseau bloqué et services fictifs. Les aperçus publics utilisent uniquement des données fictives ; ils ne représentent pas une connexion à Home Assistant. Le scénario local de 50 vols par tableau et 3 lignes visibles passe de 16 936 à 3 208 éléments HTML, et de 293 à 71,2 ms par mise à jour médiane. Ces mesures locales ne garantissent pas les performances sur tous les appareils.
+Résultat local du candidat 0.1.9 : **53 tests automatisés réussis**, réseau bloqué et services fictifs. Les aperçus publics utilisent uniquement des données fictives ; ils ne représentent pas une connexion à Home Assistant. Le scénario local de 50 vols par tableau et 3 lignes visibles passe de 16 936 à 3 208 éléments HTML, et de 293 à 71,2 ms par mise à jour médiane. Ces mesures locales ne garantissent pas les performances sur tous les appareils.
 
 ## Distribution et références HACS
 

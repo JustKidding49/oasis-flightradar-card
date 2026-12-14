@@ -4,9 +4,11 @@ An airport-style Home Assistant dashboard card: city banner, split-flap clocks, 
 
 [Latest release](https://github.com/JustKidding49/oasis-flightradar-card/releases/latest) · [Français](README.fr.md) · [Report an issue](https://github.com/JustKidding49/oasis-flightradar-card/issues)
 
-**Version 0.1.8 · GPL-3.0-only · Maintained by JustKidding49**
+**Version 0.1.9 · GPL-3.0-only · Maintained by JustKidding49**
 
 Available in the **official HACS default catalog** since October 20, 2026. Search for **Oasis Flightradar Card** directly in HACS; no custom repository is required. [Approval and merged submission](https://github.com/hacs/default/pull/11540).
+
+New in **0.1.9**: **Sydney Ouest / Western Sydney International (YSWS, WSI)** is included in search, with a built-in `Australia/Sydney` time zone. See [release notes](docs/release-v0.1.9.md).
 
 ## Quick installation — no custom repository
 
@@ -30,7 +32,7 @@ Arabic and Urdu interfaces use right-to-left layout. Flight boards retain the sa
 
 The search dialog displays and searches city/country names in the Home Assistant language. For example, Hungarian `Bécs` / `becs` or `Ausztria` finds Vienna (`LOWW`, `VIE`). Original names, English city/country names and ICAO/IATA codes remain searchable. Results are sorted by localized country and airport title; changing language preserves the current search and provisional selection without submitting it.
 
-All 217 catalog countries/territories have ISO region mappings. Country display names use the browser's local `Intl.DisplayNames` data, with bundled English names as a fallback. The embedded Wikidata snapshot (October 4, 2026, CC0) identifies cities for 845 of 1,153 airports; translation availability varies (760 Hungarian labels). Missing city translations fall back to English, and unmatched cities retain their original catalog city name. Coverage is not claimed to be complete. Official airport names, patronyms and brands are preserved; the localized city is displayed alongside them when needed. No online translation/search request is made.
+All 217 catalog countries/territories have ISO region mappings. Country display names use the browser's local `Intl.DisplayNames` data, with bundled English names as a fallback. The embedded Wikidata snapshot (October 4, 2026, CC0) identifies cities for 845 of 1,154 airports; translation availability varies (760 Hungarian labels). Missing city translations fall back to English, and unmatched cities retain their original catalog city name. Coverage is not claimed to be complete. Official airport names, patronyms and brands are preserved; the localized city is displayed alongside them when needed. No online translation/search request is made.
 
 Custom `airports` entries can provide `country_code` (ISO region) and `city_names` (for example `{en: "Vienna", hu: "Bécs"}`). A custom city override never inherits translations for a different bundled city with the same ICAO code. Only the selector/catalog display is localized; flight sensor data and banner photo metadata are unchanged.
 
@@ -59,7 +61,7 @@ Public previews use synthetic flight data and the fallback banner: no live traff
 
 - Dynamic city banner with local images or credited Wikimedia Commons photos.
 - Device-local and airport-local clocks using IANA time zones and daylight-saving rules. Hours/minutes flip; seconds update instantly.
-- Search 1,153 airports by name, city, country, ICAO or IATA, or enter an ICAO code manually.
+- Search 1,154 airports by name, city, country, ICAO or IATA, or enter an ICAO code manually.
 - Departures/arrivals with sticky headers, vertical scrolling and ten visible rows by default. Tables stack on narrow screens.
 - Character cycling without half-panel rotation: shortest path through `space → A…Z → 0…9 → : → - → space`.
 - Sequential updates: time, destination/origin, flight, status, then next row; departures before arrivals. Only visible rows animate; reduced-motion preferences disable cycling.
@@ -93,7 +95,7 @@ If the card is not yet visible in your HACS search, refresh HACS and check your 
 
 ### Manual installation
 
-Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.8` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
+Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.9` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
 
 ## Configuration
 
@@ -187,7 +189,7 @@ node scripts/screenshots.cjs
 
 On Linux/macOS, use `OASIS_BROWSER_CHANNEL=chromium npm test` and the same prefix for screenshots. Tests default to Microsoft Edge without a channel override. `scripts/build.cjs` generates `dist/oasis-flightradar-card.js`; do not edit it directly. `examples/demo.html` runs with synthetic data offline.
 
-**52 automated tests passed** for the 0.1.8 release candidate. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, translation completeness and localized city/country search. New coverage includes entity detection review, editor validation, preserved settings/drafts, parent configuration echoes, per-airport photo/time-zone forms, nested field mappings and decorative-panel creation/removal while scrolling. English country aliases remain available independently of the active Intl language.
+**53 automated tests passed** for the 0.1.9 release candidate. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, translation completeness and localized city/country search. New coverage includes entity detection review, editor validation, preserved settings/drafts, parent configuration echoes, per-airport photo/time-zone forms, nested field mappings and decorative-panel creation/removal while scrolling. English country aliases remain available independently of the active Intl language.
 
 Flight rows and accessible text are retained, while decorative character panels are mounted only around each table's scroll window. In one offline Edge benchmark with 50 flights per board, three visible rows and animations disabled, board DOM elements fell from 16,936 to 3,208 and median synchronous update time from 293 to 71.2 ms. These local results are not a frame-rate or device-independent guarantee. Reproduce with `node scripts/measure-boards.cjs`.
 
