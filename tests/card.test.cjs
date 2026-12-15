@@ -156,6 +156,38 @@ test('Sydney Ouest : recherches OACI/IATA/noms localisés et fuseau embarqué sa
   assert.equal(result.disabled,true);assert.equal(result.zone,'Australia/Sydney');assert.equal(result.january,'11');assert.equal(result.july,'10');
   assert.equal(result.iata,'WSI');assert.equal(result.existing,true);assert.equal(result.count,1);assert.equal(result.calls,0);
 });
+test('Bannière YSWS : photo de Sydney sans lien aéroport, crédits et licence conservés',async()=>{
+  const requests=[];
+  await page.route('https://www.wikidata.org/w/api.php?*',async route=>{requests.push(route.request().url());await route.fulfill({json:{entities:{Q3130:{labels:{fr:{value:'Sydney'}},claims:{P18:[{rank:'deprecated',mainsnak:{datavalue:{value:'Old.jpg'}}},{rank:'normal',mainsnak:{datavalue:{value:'Sydney.jpg'}}}]}}}}});});
+  await page.route('https://commons.wikimedia.org/w/api.php?*',async route=>{requests.push(route.request().url());await route.fulfill({json:{query:{pages:{1:{imageinfo:[{mime:'image/jpeg',thumburl:'https://upload.wikimedia.org/sydney.jpg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Sydney.jpg',extmetadata:{Artist:{value:'<b>Auteur Sydney</b>'},LicenseShortName:{value:'CC BY-SA 4.0'}}}]}}}}});});
+  const result=await page.evaluate(async()=>{const c=document.querySelector('oasis-flightradar-card');const data=await c._banner.lookup('YSWS',new AbortController().signal);return {data,calls:mockCalls.length};});
+  assert.equal(requests.length,2);assert.equal(new URL(requests[0]).searchParams.get('ids'),'Q3130');assert.equal(new URL(requests[1]).searchParams.get('titles'),'File:Sydney.jpg');
+  assert.deepEqual(result.data,{city:'Sydney',url:'https://upload.wikimedia.org/sydney.jpg',page:'https://commons.wikimedia.org/wiki/File:Sydney.jpg',artist:'Auteur Sydney',license:'CC BY-SA 4.0'});assert.equal(result.calls,0);
+});
+
+test('Bannière YSWS : rejet des photos sans licence et des sources externes non autorisées',async()=>{
+  const result=await page.evaluate(async()=>{
+    const b=document.querySelector('oasis-flightradar-card')._banner,errors=[];
+    for(const mode of ['license','host','missing']){
+      b.json=async url=>url.includes('www.wikidata.org')?{entities:{Q3130:{labels:{en:{value:'Sydney'}},claims:{P18:mode==='missing'?[]:[{mainsnak:{datavalue:{value:'Sydney.jpg'}}}]}}}}:{query:{pages:{1:{imageinfo:[{mime:'image/jpeg',url:mode==='host'?'https://untrusted.invalid/photo.jpg':'https://upload.wikimedia.org/sydney.jpg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Sydney.jpg',extmetadata:{Artist:{value:'Auteur'},LicenseShortName:{value:mode==='license'?'':'CC BY-SA 4.0'}}}]}}}};
+      try{await b.lookup('YSWS',new AbortController().signal);}catch(e){errors.push(e.message);}
+    }
+    return {errors,calls:mockCalls.length};
+  });
+  assert.deepEqual(result.errors,['Crédit ou licence manquant','Source inattendue','Ville ou photo non référencée']);assert.equal(result.calls,0);
+});
+
+test('Bannière YSWS : photo locale prioritaire et recherches désactivées respectées',async()=>{
+  const result=await page.evaluate(async()=>{
+    const b=document.querySelector('oasis-flightradar-card')._banner;let requests=0;b.json=async()=>{requests++;throw Error('Requête inattendue');};
+    b.code='YSWS';b.config={local_images:{YSWS:{city:'Sydney locale',url:'/local/sydney.jpg'}},online_images:false};
+    await b.update('YSWS',new AbortController().signal);const local={...b._photoData};
+    b.config={online_images:false};await b.update('YSWS',new AbortController().signal);
+    return {local,status:b.shadowRoot.querySelector('.status').textContent,requests,calls:mockCalls.length};
+  });
+  assert.equal(result.local.city,'Sydney locale');assert.equal(result.local.local,true);assert.equal(result.status,'Photo non configurée');assert.equal(result.requests,0);assert.equal(result.calls,0);
+});
+
 test('Lecture seule : boutons et validation aéroport bloqués',async()=>{
   const result=await page.evaluate(async()=>{const c=document.querySelector('oasis-flightradar-card');c._openAction('clear');c._selector._open();c._selector._select('LHBP');await c._selector._save();return {disabled:[...c.shadowRoot.querySelectorAll('[data-action]')].every(b=>b.disabled),airport:c._selector._apply.disabled,dialog:c._dialog.open,calls:mockCalls.length};});assert.deepEqual(result,{disabled:true,airport:true,dialog:false,calls:0});
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.10 — Sydney West city banner
+
+- Fix the missing banner for YSWS: explicitly resolve the served city Sydney (Wikidata Q3130) when the airport-to-city association is absent from the airport query.
+- Retrieve the city image from Wikidata and resolve the image URL, author and license from Wikimedia Commons. Existing source/credit validation, local-photo priority and `online_images: false` are retained.
+- 56 offline automated tests, including the YSWS city lookup, rejected missing credits/untrusted URLs, local photos and disabled online lookup. The live public lookup also returns Sydney with valid author/license metadata.
+- Update through HACS and reload the frontend. Manual installations should use `?v=0.1.10`.
+
 ## 0.1.9 — Western Sydney International
 
 - Add Sydney Ouest / Western Sydney International (Nancy-Bird Walton) Airport: ICAO `YSWS`, IATA `WSI`, Australia. The catalog now contains 1,154 airports; Sydney Kingsford Smith (`YSSY` / `SYD`) remains a separate entry.

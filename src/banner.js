@@ -3,6 +3,8 @@ class OasisFr24Banner extends HTMLElement {
   _t(key,params){return oasisTranslate(this._language||oasisLanguage(this._hass),key,params);}
 
   static cache = new Map();
+  // Ville desservie vérifiée : certains nouveaux OACI n'ont pas encore de lien P931.
+  static cityFallbacks = {YSWS:'Q3130'};
   constructor() {
     super();
     this.attachShadow({mode:'open'});
@@ -63,10 +65,20 @@ class OasisFr24Banner extends HTMLElement {
   }
   plain(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html');return (doc.body.textContent||'').trim();}
   async lookup(code,signal){
-    const query='SELECT ?cityLabel ?image WHERE { ?airport wdt:P239 "'+code+'"; wdt:P931 ?city. ?city wdt:P18 ?image. SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } } LIMIT 1';
-    const data=await this.json('https://query.wikidata.org/sparql?'+new URLSearchParams({query,format:'json'}),signal);
-    const row=data.results?.bindings?.[0];if(!row)throw new Error('Ville ou photo non référencée');
-    const filename=decodeURIComponent(row.image.value.split('/').pop());
+    let filename,city;
+    const cityId=OasisFr24Banner.cityFallbacks[code];
+    if(cityId){
+      const data=await this.json('https://www.wikidata.org/w/api.php?'+new URLSearchParams({action:'wbgetentities',ids:cityId,props:'claims|labels',languages:'fr|en',format:'json',origin:'*'}),signal);
+      const entity=data.entities?.[cityId];
+      filename=entity?.claims?.P18?.find(claim=>claim.rank!=='deprecated'&&typeof claim.mainsnak?.datavalue?.value==='string')?.mainsnak.datavalue.value;
+      city=entity?.labels?.fr?.value||entity?.labels?.en?.value;
+      if(!filename||!city)throw new Error('Ville ou photo non référencée');
+    }else{
+      const query='SELECT ?cityLabel ?image WHERE { ?airport wdt:P239 "'+code+'"; wdt:P931 ?city. ?city wdt:P18 ?image. SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } } LIMIT 1';
+      const data=await this.json('https://query.wikidata.org/sparql?'+new URLSearchParams({query,format:'json'}),signal);
+      const row=data.results?.bindings?.[0];if(!row)throw new Error('Ville ou photo non référencée');
+      filename=decodeURIComponent(row.image.value.split('/').pop());city=row.cityLabel.value;
+    }
     const commons=await this.json('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',titles:'File:'+filename,prop:'imageinfo',iiprop:'url|extmetadata|mime',iiurlwidth:'1600',iiextmetadatafilter:'Artist|LicenseShortName|Attribution|Credit'}),signal);
     const info=Object.values(commons.query?.pages||{})[0]?.imageinfo?.[0];
     if(!info||!/^image\/(jpeg|png|webp)$/.test(info.mime||''))throw new Error('Photo indisponible');
@@ -77,7 +89,7 @@ class OasisFr24Banner extends HTMLElement {
     const artist=this.plain(metadata.Attribution?.value||metadata.Artist?.value||metadata.Credit?.value);
     const license=this.plain(metadata.LicenseShortName?.value);
     if(!artist||!license)throw new Error('Crédit ou licence manquant');
-    return {city:row.cityLabel.value,url,page:info.descriptionurl,artist,license};
+    return {city,url,page:info.descriptionurl,artist,license};
   }
   async update(code,signal){
     this.neutral(code,/^[A-Z0-9]{4}$/.test(code)?"Recherche de la ville…":"Renseignez un code OACI");

@@ -8,7 +8,7 @@ Nom du dépôt validé : **oasis-flightradar-card**. Mainteneur et compte GitHub
 
 **Disponible dans le catalogue officiel HACS depuis le 20 octobre 2026.** Rechercher directement **Oasis Flightradar Card** dans HACS : aucun dépôt personnalisé n’est nécessaire. [Demande approuvée et fusionnée](https://github.com/hacs/default/pull/11540).
 
-Nouveau en **0.1.9** : **Sydney Ouest / Western Sydney International (YSWS, WSI)** est disponible dans la recherche, avec le fuseau `Australia/Sydney` embarqué. Voir les [notes de version](docs/release-v0.1.9.md).
+Corrigé en **0.1.10** : la bannière de Sydney Ouest (`YSWS`) utilise la ville de Sydney même lorsque la requête Wikidata de l’aéroport ne renvoie aucune photo. Les crédits et les réglages de photos locales/hors ligne sont conservés. Voir les [notes de version](docs/release-v0.1.10.md).
 
 ## Installation rapide — sans dépôt personnalisé
 
@@ -20,7 +20,7 @@ Nouveau en **0.1.9** : **Sydney Ouest / Western Sydney International (YSWS, WSI)
 
 Autre méthode : ouvrir **HACS**, rechercher **Oasis Flightradar Card** et la télécharger dans la catégorie **Dashboard**. **Aucun dépôt personnalisé n’est nécessaire.** L’[intégration Flightradar24](https://github.com/AlexandrErohin/home-assistant-flightradar24) doit être configurée séparément. Voir les [instructions détaillées](#installation-hacs-recommandée) et la [configuration](#configuration-minimale).
 
-**Version 0.1.9 : configuration guidée et tableaux allégés.** L’éditeur propose cinq sections, une sélection des entités par nom ou identifiant, une détection à confirmer et des diagnostics. Les panneaux graphiques des tableaux sont créés autour des lignes visibles, tout en conservant les vols et leurs textes. Les 53 tests automatisés passent ; les services restent simulés pendant ces tests. Le défilement horizontal lisible sur téléphone et l’ajustement ordinateur/tablette sont conservés.
+**Version 0.1.10 : configuration guidée et tableaux allégés.** L’éditeur propose cinq sections, une sélection des entités par nom ou identifiant, une détection à confirmer et des diagnostics. Les panneaux graphiques des tableaux sont créés autour des lignes visibles, tout en conservant les vols et leurs textes. Les 56 tests automatisés passent ; les services restent simulés pendant ces tests. Le défilement horizontal lisible sur téléphone et l’ajustement ordinateur/tablette sont conservés.
 
 ## Configuration guidée
 
@@ -90,7 +90,7 @@ Si la carte n’apparaît pas dans la recherche, actualiser HACS et vérifier le
 ## Installation manuelle
 
 1. Copier `dist/oasis-flightradar-card.js` dans le dossier `www` existant de Home Assistant.
-2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.9`, type **module**.
+2. Dans les ressources du tableau de bord, ajouter `/local/oasis-flightradar-card.js?v=0.1.10`, type **module**.
 3. Ajouter la carte « Oasis Flightradar Card » et renseigner les entités.
 
 Le fichier autonome mesure environ 321 Ko. Le catalogue des 1 154 aéroports est compressé sans perte et décompressé localement, sans requête réseau, grâce à `DecompressionStream` : un navigateur récent est nécessaire. L’installation comme fichier JS reste recommandée pour HACS. Une ressource inline MCP est possible si sa limite et la politique CSP du reverse proxy le permettent. Bumper la version de l’URL lors d’une mise à jour manuelle pour éviter les caches obsolètes.
@@ -165,7 +165,7 @@ Sur un Windows disposant déjà de Microsoft Edge, les tests utilisent Edge par 
 
 Tests : rendu autonome, fuseaux, recherche, lecture seule, confirmations, erreurs, double validation, mobile, tableaux, données absentes, protection contre l’injection HTML, deux instances, éditeur, séquençage Départs/Arrivées, proportions des caractères et chemin minimal sur les 1 521 paires de caractères, ordre cellule par cellule, absence de défilement horizontal sur ordinateur/tablette et défilement horizontal lisible sur téléphone.
 
-Résultat local du candidat 0.1.9 : **53 tests automatisés réussis**, réseau bloqué et services fictifs. Les aperçus publics utilisent uniquement des données fictives ; ils ne représentent pas une connexion à Home Assistant. Le scénario local de 50 vols par tableau et 3 lignes visibles passe de 16 936 à 3 208 éléments HTML, et de 293 à 71,2 ms par mise à jour médiane. Ces mesures locales ne garantissent pas les performances sur tous les appareils.
+Résultat local de la version 0.1.10 : **56 tests automatisés réussis**, réseau bloqué et services fictifs. Les aperçus publics utilisent uniquement des données fictives ; ils ne représentent pas une connexion à Home Assistant. Le scénario local de 50 vols par tableau et 3 lignes visibles passe de 16 936 à 3 208 éléments HTML, et de 293 à 71,2 ms par mise à jour médiane. Ces mesures locales ne garantissent pas les performances sur tous les appareils.
 
 ## Distribution et références HACS
 

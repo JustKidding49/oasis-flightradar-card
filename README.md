@@ -4,11 +4,11 @@ An airport-style Home Assistant dashboard card: city banner, split-flap clocks, 
 
 [Latest release](https://github.com/JustKidding49/oasis-flightradar-card/releases/latest) · [Français](README.fr.md) · [Report an issue](https://github.com/JustKidding49/oasis-flightradar-card/issues)
 
-**Version 0.1.9 · GPL-3.0-only · Maintained by JustKidding49**
+**Version 0.1.10 · GPL-3.0-only · Maintained by JustKidding49**
 
 Available in the **official HACS default catalog** since October 20, 2026. Search for **Oasis Flightradar Card** directly in HACS; no custom repository is required. [Approval and merged submission](https://github.com/hacs/default/pull/11540).
 
-New in **0.1.9**: **Sydney Ouest / Western Sydney International (YSWS, WSI)** is included in search, with a built-in `Australia/Sydney` time zone. See [release notes](docs/release-v0.1.9.md).
+Fixed in **0.1.10**: Sydney Ouest (`YSWS`) now resolves Sydney's city banner even when the airport-to-city link is missing from the Wikidata airport query. Online photo credits and local/offline settings are preserved. See [release notes](docs/release-v0.1.10.md).
 
 ## Quick installation — no custom repository
 
@@ -95,7 +95,7 @@ If the card is not yet visible in your HACS search, refresh HACS and check your 
 
 ### Manual installation
 
-Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.9` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
+Download `oasis-flightradar-card.js` from the latest release, put it in Home Assistant's existing `www` directory and register `/local/oasis-flightradar-card.js?v=0.1.10` as a JavaScript module. Bump the query version on updates. Do not use manual and HACS resources simultaneously.
 
 ## Configuration
 
@@ -189,7 +189,7 @@ node scripts/screenshots.cjs
 
 On Linux/macOS, use `OASIS_BROWSER_CHANNEL=chromium npm test` and the same prefix for screenshots. Tests default to Microsoft Edge without a channel override. `scripts/build.cjs` generates `dist/oasis-flightradar-card.js`; do not edit it directly. `examples/demo.html` runs with synthetic data offline.
 
-**53 automated tests passed** for the 0.1.9 release candidate. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, translation completeness and localized city/country search. New coverage includes entity detection review, editor validation, preserved settings/drafts, parent configuration echoes, per-airport photo/time-zone forms, nested field mappings and decorative-panel creation/removal while scrolling. English country aliases remain available independently of the active Intl language.
+**56 automated tests passed** for version 0.1.10. Network requests are blocked and services/airport changes are simulated. Coverage includes safeguards, confirmation/errors, readable phone tables with horizontal scrolling, desktop/tablet auto-fit, time zones, HTML injection prevention, multiple instances, character cycling, airport-switch first refresh, all 13 interface languages, translation completeness and localized city/country search. New coverage includes entity detection review, editor validation, preserved settings/drafts, parent configuration echoes, per-airport photo/time-zone forms, nested field mappings and decorative-panel creation/removal while scrolling. English country aliases remain available independently of the active Intl language.
 
 Flight rows and accessible text are retained, while decorative character panels are mounted only around each table's scroll window. In one offline Edge benchmark with 50 flights per board, three visible rows and animations disabled, board DOM elements fell from 16,936 to 3,208 and median synchronous update time from 293 to 71.2 ms. These local results are not a frame-rate or device-independent guarantee. Reproduce with `node scripts/measure-boards.cjs`.
 
